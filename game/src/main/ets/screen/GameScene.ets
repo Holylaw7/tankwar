@@ -2,6 +2,8 @@ import { Event } from '@kit.ArkTS';
 import { resourceManager } from '@kit.LocalizationKit';
 import { LayerManager } from '@ohos/core';
 import { BattleField } from '../actors/BattleField';
+import { PlayerTank } from '../actors/tank/PlayerTank';
+import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
 import ResourceManager from '../Resources';
 
@@ -18,6 +20,8 @@ struct GameScene {
   private battleField: BattleField | null | undefined;
   private layerManager: LayerManager = new LayerManager();
   private totalLayers: number = 0;
+
+  private playerTank: PlayerTank | null | undefined;
 
   build() {
     RelativeContainer() {
@@ -45,9 +49,16 @@ struct GameScene {
           this.battleField = new BattleField(xTiles, yTiles, this.context);
           this.battleField.initBattlefield();
 
-          this.clearBackground(this.context)
-          this.drawGrid(this.context,xTiles,yTiles);
+          Tanks.create();
+          Tanks.setBattleField(this.battleField);
+          Tanks.setLayerManager(this.layerManager);
 
+          this.clearBackground(this.context)
+          if(Resources.SHOW_GRID){
+            this.drawGrid(this.context,xTiles,yTiles);
+          }
+
+          this.playerTank = Tanks.getPlayerTank();
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
           this.layerManager.paint(this.context);

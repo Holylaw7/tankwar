@@ -1,10 +1,37 @@
 
 
 export default class Resources{
-  public static TILE_WIDTH:number=60;
+  public static TILE_WIDTH:number=24;
   public static BATTLE_FIELD_X:number = 0;
   public static BATTLE_FIELD_Y:number = 0;
   private static tileImage:ImageBitmap
+
+  public static BONUS: number = 0;
+  public static EXPLODE: number = 1;
+  public static BULLET: number = 2;
+  public static PLAYER: number = 3;
+  public static ENEMY: number = 4;
+  public static SPLASH: number = 10;
+  public static SCORE_SCREEN: number = 11;
+  public static PLAYER_ICON: number = 12;
+  public static FLAG: number = 13;
+  public static ENEMY_ICON: number = 14;
+  public static NUMBER_WHITE: number = 15;
+  public static NUMBER_RED: number = 16;
+  public static GAME_OVER_BIG: number = 17;
+  public static GAME_OVER_SMALL: number = 18;
+  public static SCORE: number = 19;
+  public static PAUSE: number = 20;
+  public static NUMBER_BLACK: number = 21;
+  public static STAGE: number = 22;
+  public static TURN_SOUND: number = 23;
+  public static GAME_HELP: number = 27;
+  public static GUIDEBEE_LOGO: number = 28;
+  public static IP: number = 29;
+
+
+  public static SHOW_GRID:boolean = false;
+  public static SHOW_BORDER:boolean = false;
 
   private static images: ImageBitmap [] = [
     new ImageBitmap('raw/img00.jpeg'),
