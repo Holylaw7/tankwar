@@ -1,7 +1,12 @@
 import { LayerManager, Sprite } from "@ohos/core";
 import Resources from "../Resources";
 import { BattleField } from "./BattleField";
+import { EnemyTank } from "./tank/EnemyTank";
+import { FastTank } from "./tank/FastTank";
+import { HeavyTank } from "./tank/HeavyTank";
 import { PlayerTank } from "./tank/PlayerTank";
+import { SimpleTank } from "./tank/SimpleTank";
+import { SmartTank } from "./tank/SmartTank";
 import { Tank } from "./tank/Tank";
 
 export class Tanks {
@@ -19,21 +24,21 @@ export class Tanks {
     //player tank
     Tanks.TANKS.push(new PlayerTank());
     //max 7 simple tanks
-    // for (let i = 1; i < 8; i++) {
-    //   Tanks.TANKS.push(new SimpleTank(false));
-    // }
-    // //max 4 fast tanks
-    // for (let i = 8; i < 12; i++) {
-    //   Tanks.TANKS.push(new FastTank(false));
-    // }
-    // //max 4 smart tanks
-    // for (let i = 12; i < 16; i++) {
-    //   Tanks.TANKS.push(new SmartTank(false));
-    // }
-    // //max 4 heavy tanks
-    // for (let i = 16; i < 21; i++) {
-    //   Tanks.TANKS.push(new HeavyTank(false));
-    // }
+    for (let i = 1; i < 8; i++) {
+      Tanks.TANKS.push(new SimpleTank(false));
+    }
+    //max 4 fast tanks
+    for (let i = 8; i < 12; i++) {
+      Tanks.TANKS.push(new FastTank(false));
+    }
+    //max 4 smart tanks
+    for (let i = 12; i < 16; i++) {
+      Tanks.TANKS.push(new SmartTank(false));
+    }
+    //max 4 heavy tanks
+    for (let i = 16; i < 21; i++) {
+      Tanks.TANKS.push(new HeavyTank(false));
+    }
   }
 
   public static setLayerManager(manager: LayerManager) {
@@ -57,72 +62,72 @@ export class Tanks {
     return Tanks.TANKS[0] as PlayerTank;
   }
 
-  // public static getVisibleEnemyTanks(): number {
-  //   let count = 0;
-  //   for (let i = 1; i < Tanks.TANKS.length; i++) {
-  //     if (Tanks.TANKS[i].isVisible()) {
-  //       count++;
-  //     }
-  //   }
-  //   return count;
-  // }
+  public static getVisibleEnemyTanks(): number {
+    let count = 0;
+    for (let i = 1; i < Tanks.TANKS.length; i++) {
+      if (Tanks.TANKS[i].isVisible()) {
+        count++;
+      }
+    }
+    return count;
+  }
 
-  //
-  // public static newEnemyTank(type: number): EnemyTank | null {
-  //   let enemyTank: EnemyTank | null = Tanks.getFreeEnemyTank(type);
-  //   if (enemyTank != null) {
-  //     enemyTank.initTank();
-  //     enemyTank.setVisible(true);
-  //   }
-  //   return enemyTank;
-  // }
 
-  // public static getFreeEnemyTank(type: number): EnemyTank | null {
-  //   let enemyTank: EnemyTank | null = null;
-  //   let left = 0, right = 0;
-  //   switch (type) {
-  //     case Tanks.TYPE_SIMPLE:
-  //       left = 1;
-  //       right = 7;
-  //       break;
-  //     case Tanks.TYPE_FAST:
-  //       left = 8;
-  //       right = 11;
-  //       break;
-  //     case Tanks.TYPE_SMART:
-  //       left = 12;
-  //       right = 15;
-  //       break;
-  //     case Tanks.TYPE_HEAVY:
-  //       left = 16;
-  //       right = 19;
-  //       break;
-  //   }
-  //   for (let i = left; i <= right; i++) {
-  //     enemyTank = Tanks.TANKS[i] as EnemyTank;
-  //     if (!enemyTank.isVisible()) {
-  //       enemyTank.getBattleField()!.initEnemyTankPos(enemyTank);
-  //       enemyTank.setVisible(true);
-  //       if (Tanks.overlapsTank(enemyTank)) {
-  //         enemyTank.setVisible(false);
-  //         enemyTank = null;
-  //         hilog.info(0x0002,"freeTank","---------------> free tank <--------------------")
-  //         continue;
-  //       }
-  //       return enemyTank;
-  //     }
-  //   }
-  //   return null;
-  // }
-  //
-  // public static overlapsTank(sprite: Sprite): boolean {
-  //   for (let i = 0; i < Tanks.TANKS.length; i++) {
-  //     if (sprite != Tanks.TANKS[i] && Tanks.TANKS[i].isVisible() && sprite.collidesWithSprite(Tanks.TANKS[i])) {
-  //       return true;
-  //     }
-  //   }
-  //   return false;
-  // }
+  public static newEnemyTank(type: number): EnemyTank | null {
+    let enemyTank: EnemyTank | null = Tanks.getFreeEnemyTank(type);
+    if (enemyTank != null) {
+      enemyTank.initTank();
+      enemyTank.setVisible(true);
+    }
+    return enemyTank;
+  }
+
+  public static getFreeEnemyTank(type: number): EnemyTank | null {
+    let enemyTank: EnemyTank | null = null;
+    let left = 0, right = 0;
+    switch (type) {
+      case Tanks.TYPE_SIMPLE:
+        left = 1;
+        right = 7;
+        break;
+      case Tanks.TYPE_FAST:
+        left = 8;
+        right = 11;
+        break;
+      case Tanks.TYPE_SMART:
+        left = 12;
+        right = 15;
+        break;
+      case Tanks.TYPE_HEAVY:
+        left = 16;
+        right = 19;
+        break;
+    }
+    for (let i = left; i <= right; i++) {
+      enemyTank = Tanks.TANKS[i] as EnemyTank;
+      if (!enemyTank.isVisible()) {
+      //   enemyTank.getBattleField()!.initEnemyTankPos(enemyTank);
+        enemyTank.setVisible(true);
+        if (Tanks.overlapsTank(enemyTank)) {
+          enemyTank.setVisible(false);
+          enemyTank = null;
+          // hilog.info(0x0002,"freeTank","---------------> free tank <--------------------")
+          continue;
+        }
+        return enemyTank;
+      }
+    }
+    return null;
+  }
+
+  public static overlapsTank(sprite: Sprite): boolean {
+    for (let i = 0; i < Tanks.TANKS.length; i++) {
+      if (sprite != Tanks.TANKS[i] && Tanks.TANKS[i].isVisible() && sprite.collidesWithSprite(Tanks.TANKS[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   public static getTank(i: number): Tank | null {
     if (i > Tanks.TANKS.length - 1) {

@@ -2,11 +2,11 @@ import { LayerManager, Sprite } from "@ohos/core";
 import Resources from "../../Resources";
 import { Actor } from "../Actor";
 import { BattleField } from "../BattleField";
+import { Tanks } from "../Tanks";
 
-
-export abstract class Tank extends Sprite implements Actor {
-  private battleField: BattleField | null | undefined;
-  private layerManager: LayerManager | null | undefined;
+export abstract class Tank extends Sprite implements Actor{
+  private battleField: BattleField|null|undefined;
+  private layerManager: LayerManager|null|undefined;
 
   private driveStartTime: number = 0;
   private minimumDrivePeriod: number = 40;
@@ -58,7 +58,7 @@ export abstract class Tank extends Sprite implements Actor {
   }
 
   drive() {
-    // try {
+    try {
       // let tickTime = Date.now();
       // let canDrive: boolean = (tickTime - this.driveStartTime) > this.minimumDrivePeriod;
       // let onSnow: boolean = this.battleField!.isOnSnow(this.getX(), this.getY());
@@ -101,12 +101,12 @@ export abstract class Tank extends Sprite implements Actor {
               this.tryMove(-this.getSpeed(), 0);
             // }
             break;
-         }
-    //     this.driveStartTime = tickTime;
-    //   }
-    // } catch (e) {
-    //   console.error(":::::::::",e)
-    // }
+        }
+        // this.driveStartTime = tickTime;
+      // }
+    } catch (e) {
+      console.error(":::::::::",e)
+    }
 
   }
 
@@ -137,3 +137,4 @@ export abstract class Tank extends Sprite implements Actor {
   }
 
 }
+

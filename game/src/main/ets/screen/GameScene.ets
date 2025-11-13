@@ -1,7 +1,9 @@
 import { Event } from '@kit.ArkTS';
 import { resourceManager } from '@kit.LocalizationKit';
-import { LayerManager } from '@ohos/core';
+import { Layer, LayerManager } from '@ohos/core';
+import { Actor } from '../actors/Actor';
 import { BattleField } from '../actors/BattleField';
+import { EnemyTank } from '../actors/tank/EnemyTank';
 import { PlayerTank } from '../actors/tank/PlayerTank';
 import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
@@ -9,7 +11,7 @@ import ResourceManager from '../Resources';
 
 @Entry
 @Component
-struct GameScene {
+export struct GameScene {
   private settings: RenderingContextSettings = new RenderingContextSettings(true)
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings)
 
@@ -21,7 +23,14 @@ struct GameScene {
   private layerManager: LayerManager = new LayerManager();
   private totalLayers: number = 0;
 
+  public static TOTAL_ENEMY_TANKS: number = 20;
+  public static enemyTankRemains: number = GameScene.TOTAL_ENEMY_TANKS;
+
   private playerTank: PlayerTank | null | undefined;
+  private intervalID: number = 0;
+  private isGameover: boolean = false;
+  private enemySpawnStartTime: number = 0;
+  private enemySpawnPeriod: number = 20000;
 
   build() {
     RelativeContainer() {
@@ -53,18 +62,16 @@ struct GameScene {
           Tanks.setBattleField(this.battleField);
           Tanks.setLayerManager(this.layerManager);
 
-          this.clearBackground(this.context)
-          if(Resources.SHOW_GRID){
-            this.drawGrid(this.context,xTiles,yTiles);
-          }
-
           this.playerTank = Tanks.getPlayerTank();
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
-          this.layerManager.paint(this.context);
+
+          this.newGame();
         })
         .onReady(()=>{
-
+          this.intervalID = setInterval(async () => {
+            await this.run();
+          }, 200)
         })
     }
     .height('100%')
@@ -73,6 +80,149 @@ struct GameScene {
 
     })
   }
+
+  run() {
+    this.tick();
+    this.updateGame(this.context);
+
+  }
+
+  updateGame(g: CanvasRenderingContext2D) {
+    this.clearBackground(g);
+    // if(Resources.SHOW_GRID){
+    //   this.drawGrid(g,this.battleField!.getXTiles(),this.battleField!.getYTiles());
+    // }
+    // this.drawScoreBar(g);
+    this.layerManager.paint(g)
+    // if(this.gameStatus!.isVisible()){
+    //   this.gameStatus!.paint(g);
+    // }
+  }
+
+  newGame(){
+    // if (Resources.isPlayingSound) {
+    //   Resources.playSound(Resources.OPEN_SOUND);
+    // }
+    this.playerTank!.initTank();
+    // this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
+    // Tanks.explodeAllEnemies();
+    // Bullets.stopAllBullets();
+    // Explosions.stopAllExplosions();
+    // Powerups.removeAllPowerups();
+    // Powerups.putNewPowerup(Powerup.HOME);
+    // GameScene.enemyTankRemains = GameScene.TOTAL_ENEMY_TANKS;
+    // this.timeTaken = 0;
+    // GameScene.canPutPowerup = false;
+    // this.enemySpawnStartTime = 0;
+    // this.putPowerupStartTime = 0;
+    // this.gameOverStartTime = 0;
+    // this.gameStatus!.setVisible(false);
+    // if (this.isGameover) {
+    //   this.playerTank!.setScore(0);
+    // }
+    // this.isGameover = false;
+    // for (let i = 0; i < 4; i++) {
+    //   GameScene.enemyTanksCount[i] = 0;
+    // }
+    // try {
+    //   //battleField.initBattlefield(this.getClass().getResourceAsStream(fileName));
+    //   // this.battleField.readBattlefieldFromHZK(ResourceManager.gameLevels[ResourceManager.gameLevel]);
+    // } catch (e) {
+    //   //inglore the exception.
+    // }
+
+  }
+
+
+
+  tick() {
+    for (let i = 0; i < this.totalLayers; i++) {
+      let layer: Layer = this.layerManager.getLayerAt(i);
+      if (layer.isVisible()) {
+        let actor: Actor = layer as Actor;
+        actor.tick();
+      }
+    }
+    this.applyGameLogic();
+  }
+
+  applyGameLogic(){
+    let tickTime = Date.now();
+    if(!this.isGameover){
+      // Powerups.checkPlayerTank(this.playerTank!);
+      let canSpawnEnemyTank: boolean = false;
+      let enemyTanks:number = Tanks.getVisibleEnemyTanks();
+      if(GameScene.enemyTankRemains - enemyTanks > 0){
+        if (enemyTanks < 10){
+          if (this.enemySpawnStartTime > 0){
+            if(tickTime - this.enemySpawnStartTime > this.enemySpawnPeriod){
+              canSpawnEnemyTank = true;
+            }
+          }else{
+            canSpawnEnemyTank = true;
+          }
+        }
+      }else{
+        if (Tanks.getVisibleEnemyTanks() == 0) {
+          // Resources.gameLevel++;
+          // router.pushUrl({ url: 'screen/ScoreScreen' })
+        }
+      }
+      if(canSpawnEnemyTank){
+        let enemyTank: EnemyTank | null = null;
+        let tankSelection = Math.floor(Math.abs(Math.random() * 110) % 100);
+        if (tankSelection > 90 - Resources.gameLevel) {
+          enemyTank = Tanks.newEnemyTank(Tanks.TYPE_HEAVY);
+        } else if (tankSelection > 75 - Resources.gameLevel) {
+          enemyTank = Tanks.newEnemyTank(Tanks.TYPE_SMART);
+        } else if (tankSelection > 55 - Resources.gameLevel) {
+          enemyTank = Tanks.newEnemyTank(Tanks.TYPE_FAST);
+        } else {
+          enemyTank = Tanks.newEnemyTank(Tanks.TYPE_SIMPLE);
+        }
+        if (enemyTank != null) {
+          enemyTank!.setDirection(BattleField.SOUTH)
+          tankSelection = Math.floor(Math.abs(Math.random() * 110) % 100);
+          if (tankSelection + Resources.gameLevel > 90) {
+            enemyTank.setHasPrize(true);
+          }
+        }
+        this.enemySpawnStartTime = tickTime;
+      }
+
+      //Check if player has been killed
+      if (!this.playerTank!.isVisible()) {
+        if (this.playerTank!.getAvaiableLives() > 0) {
+          this.playerTank!.initTank();
+          this.playerTank!.setVisible(true);
+        } else {
+          // this.gameOver();
+        }
+      }
+
+      // if (Powerups.isHomeDestroyed()) {
+      //   this.gameOver();
+      // }
+      // //put an poweup in the battle field
+      // if ((tickTime - this.putPowerupStartTime > this.putPowerupPeriod) || GameScene.canPutPowerup) {
+      //   this.putAnPowerup();
+      // }
+    }else{
+      // if (((tickTime - this.gameOverStartTime) < this.gameOverPeriod) && this.gameOverStartTime > 0) {
+      //   let finalY: number = (this.sceneHeight - this.gameStatus!.getHeight()  - this.barHeight) / 2 ;
+      //   if (this.gameStatus!.getY() > finalY) {
+      //     this.gameStatus!.setPosition(this.gameStatus!.getX(), this.gameStatus!.getY() - 20);
+      //   }
+      // } else {
+      //   clearInterval(this.intervalID)
+      //   this.gameOverStartTime = 0;
+      //   setTimeout(()=>{
+      //     router.pushUrl({ url: 'screen/ScoreScreen' })
+      //   },5000)
+      // }
+    }
+  }
+
 
   clearBackground(g:CanvasRenderingContext2D){
     g.fillStyle = '#808080'
