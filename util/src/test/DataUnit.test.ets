@@ -17,7 +17,7 @@ export default function dataUnitTest() {
     // 测试 1：正常场景 - mock 返回 2 条数据
     it('LoadData',0, async () => {
       expect(data.length).assertEqual(2);
-      expect(data).assertEqual(['Mock数据-Page1-Item1', 'Mock数据-Page1-Item2']);
+      expect(data).assertDeepEquals(['Mock数据-Page1-Item1', 'Mock数据-Page1-Item2']);
     });
   });
 
