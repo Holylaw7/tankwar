@@ -106,12 +106,11 @@ export class Tanks {
     for (let i = left; i <= right; i++) {
       enemyTank = Tanks.TANKS[i] as EnemyTank;
       if (!enemyTank.isVisible()) {
-      //   enemyTank.getBattleField()!.initEnemyTankPos(enemyTank);
+        enemyTank.getBattleField()!.initEnemyTankPos(enemyTank);
         enemyTank.setVisible(true);
         if (Tanks.overlapsTank(enemyTank)) {
           enemyTank.setVisible(false);
           enemyTank = null;
-          // hilog.info(0x0002,"freeTank","---------------> free tank <--------------------")
           continue;
         }
         return enemyTank;

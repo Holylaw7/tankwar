@@ -2,6 +2,7 @@ import { Event } from '@kit.ArkTS';
 import { resourceManager } from '@kit.LocalizationKit';
 import { Layer, LayerManager } from '@ohos/core';
 import { Actor } from '../actors/Actor';
+import { Powerup } from '../actors/actor/Powerup';
 import { BattleField } from '../actors/BattleField';
 import { Powerups } from '../actors/Powerups';
 import { EnemyTank } from '../actors/tank/EnemyTank';
@@ -26,12 +27,19 @@ export struct GameScene {
 
   public static TOTAL_ENEMY_TANKS: number = 20;
   public static enemyTankRemains: number = GameScene.TOTAL_ENEMY_TANKS;
+  public static canPutPowerup: boolean = false;
+  public static enemyTanksCount: number[] = [1, 1, 1, 1];
+  private putPowerupStartTime: number = 0;
+  private putPowerupPeriod: number = 120000;
+
 
   private playerTank: PlayerTank | null | undefined;
+  private defaultPlayerLive: number = 9;
   private intervalID: number = 0;
   private isGameover: boolean = false;
   private enemySpawnStartTime: number = 0;
   private enemySpawnPeriod: number = 20000;
+  private timeTaken: number = 0;
 
   build() {
     RelativeContainer() {
@@ -71,9 +79,9 @@ export struct GameScene {
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
 
-          this.newGame();
         })
         .onReady(()=>{
+          this.newGame();
           this.intervalID = setInterval(async () => {
             await this.run();
           }, 200)
@@ -109,17 +117,17 @@ export struct GameScene {
     //   Resources.playSound(Resources.OPEN_SOUND);
     // }
     this.playerTank!.initTank();
-    // this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
+    this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
     // Tanks.explodeAllEnemies();
     // Bullets.stopAllBullets();
     // Explosions.stopAllExplosions();
-    // Powerups.removeAllPowerups();
-    // Powerups.putNewPowerup(Powerup.HOME);
-    // GameScene.enemyTankRemains = GameScene.TOTAL_ENEMY_TANKS;
-    // this.timeTaken = 0;
-    // GameScene.canPutPowerup = false;
-    // this.enemySpawnStartTime = 0;
-    // this.putPowerupStartTime = 0;
+    Powerups.removeAllPowerups();
+    Powerups.putNewPowerup(Powerup.HOME);
+    GameScene.enemyTankRemains = GameScene.TOTAL_ENEMY_TANKS;
+    this.timeTaken = 0;
+    GameScene.canPutPowerup = false;
+    this.enemySpawnStartTime = 0;
+    this.putPowerupStartTime = 0;
     // this.gameOverStartTime = 0;
     // this.gameStatus!.setVisible(false);
     // if (this.isGameover) {
@@ -138,8 +146,6 @@ export struct GameScene {
 
   }
 
-
-
   tick() {
     for (let i = 0; i < this.totalLayers; i++) {
       let layer: Layer = this.layerManager.getLayerAt(i);
@@ -154,7 +160,7 @@ export struct GameScene {
   applyGameLogic(){
     let tickTime = Date.now();
     if(!this.isGameover){
-      // Powerups.checkPlayerTank(this.playerTank!);
+      Powerups.checkPlayerTank(this.playerTank!);
       let canSpawnEnemyTank: boolean = false;
       let enemyTanks:number = Tanks.getVisibleEnemyTanks();
       if(GameScene.enemyTankRemains - enemyTanks > 0){
@@ -205,13 +211,13 @@ export struct GameScene {
         }
       }
 
-      // if (Powerups.isHomeDestroyed()) {
-      //   this.gameOver();
-      // }
-      // //put an poweup in the battle field
-      // if ((tickTime - this.putPowerupStartTime > this.putPowerupPeriod) || GameScene.canPutPowerup) {
-      //   this.putAnPowerup();
-      // }
+      if (Powerups.isHomeDestroyed()) {
+        // this.gameOver();
+      }
+      //put an poweup in the battle field
+      if ((tickTime - this.putPowerupStartTime > this.putPowerupPeriod) || GameScene.canPutPowerup) {
+        this.putAnPowerup();
+      }
     }else{
       // if (((tickTime - this.gameOverStartTime) < this.gameOverPeriod) && this.gameOverStartTime > 0) {
       //   let finalY: number = (this.sceneHeight - this.gameStatus!.getHeight()  - this.barHeight) / 2 ;
@@ -228,6 +234,26 @@ export struct GameScene {
     }
   }
 
+  putAnPowerup() {
+    let powupSelection = Math.abs(Math.random() * 101) % 100;
+    let type = Powerup.STAR;
+    if (powupSelection > 95) {
+      type = Powerup.TANK;
+    } else if (powupSelection > 80) {
+      type = Powerup.BOMB;
+    } else if (powupSelection > 70) {
+      type = Powerup.SHOVEL;
+    } else if (powupSelection > 60) {
+      type = Powerup.CLOCK;
+    } else if (powupSelection > 50) {
+      type = Powerup.SHIELD;
+    } else {
+      type = Powerup.STAR;
+    }
+    Powerups.putNewPowerup(type);
+    this.putPowerupStartTime = Date.now();
+    GameScene.canPutPowerup = false;
+  }
 
   clearBackground(g:CanvasRenderingContext2D){
     g.fillStyle = '#808080'

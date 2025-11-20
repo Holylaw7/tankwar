@@ -59,55 +59,54 @@ export abstract class Tank extends Sprite implements Actor{
 
   drive() {
     try {
-      // let tickTime = Date.now();
-      // let canDrive: boolean = (tickTime - this.driveStartTime) > this.minimumDrivePeriod;
-      // let onSnow: boolean = this.battleField!.isOnSnow(this.getX(), this.getY());
-      // let extraPace: number = 0;
-      //
-      // if (onSnow) {
-      //   extraPace = this.getSpeed();
-      // }
-      // if (canDrive) {
+      let tickTime = Date.now();
+      let canDrive: boolean = (tickTime - this.driveStartTime) > this.minimumDrivePeriod;
+      let onSnow: boolean = this.battleField!.isOnSnow(this.getX(), this.getY());
+      let extraPace: number = 0;
+
+      if (onSnow) {
+        extraPace = this.getSpeed();
+      }
+      if (canDrive) {
         switch (this.getDirection()) {
           case BattleField.NORTH:
-            // if ((this.getY() > 0) && !this.battleField!.containsImpassableArea(
-            //   this.getX(), this.getY() - this.getSpeed(), this.getWidth(), this.getSpeed()
-            // )) {
+            if ((this.getY() > 0) && !this.battleField!.containsImpassableArea(
+              this.getX(), this.getY() - this.getSpeed(), this.getWidth(), this.getSpeed()
+            )) {
               this.tryMove(0, -this.getSpeed());
-            // }
+            }
             break;
           case BattleField.EAST:
-            // if ((this.getX() < this.battleField!.getWidth() - Resources.TILE_WIDTH) &&
-            //   !this.battleField!.containsImpassableArea(
-            //     this.getX() + this.getWidth(), this.getY(), this.getSpeed(), this.getHeight()
-            //   )
-            // ) {
+            if ((this.getX() < this.battleField!.getWidth() - Resources.TILE_WIDTH) &&
+              !this.battleField!.containsImpassableArea(
+                this.getX() + this.getWidth(), this.getY(), this.getSpeed(), this.getHeight()
+              )
+            ) {
               this.tryMove(this.getSpeed(), 0);
-            // }
+            }
             break;
           case BattleField.SOUTH:
-            // if ((this.getY() < this.battleField!.getHeight() - Resources.TILE_WIDTH) &&
-            //   !this.battleField!.containsImpassableArea(
-            //     this.getX(), this.getY() + this.getHeight(), this.getWidth(), this.getSpeed()
-            //   )
-            // ) {
+            if ((this.getY() < this.battleField!.getHeight() - Resources.TILE_WIDTH) &&
+              !this.battleField!.containsImpassableArea(
+                this.getX(), this.getY() + this.getHeight(), this.getWidth(), this.getSpeed()
+              )
+            ) {
               this.tryMove(0, this.getSpeed());
-            // }
+            }
             break;
           case BattleField.WEST:
-            // if ((this.getX() > 0) && !this.battleField!.containsImpassableArea(
-            //   this.getX() - this.getSpeed(), this.getY(), this.getSpeed(), this.getHeight()
-            // )) {
+            if ((this.getX() > 0) && !this.battleField!.containsImpassableArea(
+              this.getX() - this.getSpeed(), this.getY(), this.getSpeed(), this.getHeight()
+            )) {
               this.tryMove(-this.getSpeed(), 0);
-            // }
+            }
             break;
         }
-        // this.driveStartTime = tickTime;
-      // }
+        this.driveStartTime = tickTime;
+      }
     } catch (e) {
       console.error(":::::::::",e)
     }
-
   }
 
   changeDirection(direction: number) {

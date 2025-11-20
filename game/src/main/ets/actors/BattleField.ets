@@ -102,27 +102,27 @@ export class BattleField extends TiledLayer implements Actor{
     col[1] = Math.min(Math.floor((bx + tileWidth / 4) / tileWidth), maxCols);
     row[1] = Math.min(Math.floor((by + tileWidth / 4) / tileWidth), maxRows);
 
-    // for (let i = 0; i < 2; i++) {
-    //   for (let j = 0; j < 2; j++) {
-    //     let cell: number = this.getCell(col[i], row[j]);
-    //     if (cell == this.BRICK_WALL && strength > 0) {
-    //       this.setCell(col[i], row[j], 0);
-    //       bRet = true;
-    //     } else if (cell == this.CONCRETE_WALL) {
-    //       if (strength > Bullet.GRADE_DEFAULT) {
-    //         this.setCell(col[i], row[j], 0);
-    //       }
-    //       bRet = true;
-    //     } else if (cell == this.FOREST || cell < 0 || cell == this.SNOW) {
-    //       //here a bullet can destory water, snow field and forest
-    //       //which is unrealistic:) just for fun.
-    //       if (strength > Bullet.GRADE_BREAK_CONCRETE_WALL) {
-    //         this.setCell(col[i], row[j], 0);
-    //         bRet = true;
-    //       }
-    //     }
-    //   }
-    // }
+    for (let i = 0; i < 2; i++) {
+      for (let j = 0; j < 2; j++) {
+        let cell: number = this.getCell(col[i], row[j]);
+        if (cell == this.BRICK_WALL && strength > 0) {
+          this.setCell(col[i], row[j], 0);
+          bRet = true;
+        } else if (cell == this.CONCRETE_WALL) {
+          // if (strength > Bullet.GRADE_DEFAULT) {
+          //   this.setCell(col[i], row[j], 0);
+          // }
+          bRet = true;
+        } else if (cell == this.FOREST || cell < 0 || cell == this.SNOW) {
+          //here a bullet can destory water, snow field and forest
+          //which is unrealistic:) just for fun.
+          // if (strength > Bullet.GRADE_BREAK_CONCRETE_WALL) {
+          //   this.setCell(col[i], row[j], 0);
+          //   bRet = true;
+          // }
+        }
+      }
+    }
     return bRet;
   }
 
