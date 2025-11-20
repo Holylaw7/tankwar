@@ -3,6 +3,7 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { Layer, LayerManager } from '@ohos/core';
 import { Actor } from '../actors/Actor';
 import { BattleField } from '../actors/BattleField';
+import { Powerups } from '../actors/Powerups';
 import { EnemyTank } from '../actors/tank/EnemyTank';
 import { PlayerTank } from '../actors/tank/PlayerTank';
 import { Tanks } from '../actors/Tanks';
@@ -57,6 +58,10 @@ export struct GameScene {
 
           this.battleField = new BattleField(xTiles, yTiles, this.context);
           this.battleField.initBattlefield();
+
+          Powerups.create();
+          Powerups.setLayerManager(this.layerManager);
+          Powerups.setBattleField(this.battleField);
 
           Tanks.create();
           Tanks.setBattleField(this.battleField);

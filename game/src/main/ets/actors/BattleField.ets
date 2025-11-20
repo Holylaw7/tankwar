@@ -4,6 +4,7 @@ import { TiledLayer } from "@ohos/core";
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { EnemyTank } from "./tank/EnemyTank";
 import { PlayerTank } from "./tank/PlayerTank";
+import { Powerup } from "./actor/Powerup";
 
 export class BattleField extends TiledLayer implements Actor{
   public static NONE: number = -1;
@@ -226,25 +227,25 @@ export class BattleField extends TiledLayer implements Actor{
     tank.setPosition(x, y);
   }
 
-  // initPowerupPos(powerup: Powerup) {
-  //   if (powerup.getType() == Powerup.HOME || powerup.getType() == Powerup.HOME_DESTROYED) {
-  //     let x: number = Math.floor(this.xTiles/2) * Resources.TILE_WIDTH;
-  //     let y: number = (this.yTiles - 1) * Resources.TILE_WIDTH;
-  //     powerup.setPosition(x, y);
-  //   } else {
-  //     let x0: number = Math.floor(this.xTiles/2) * Resources.TILE_WIDTH;
-  //     let y0: number = (this.yTiles - 1) * Resources.TILE_WIDTH;
-  //     let btfWn = Math.floor(this.getWidth()/Resources.TILE_WIDTH) + 10;
-  //     let btfHn = Math.floor(this.getHeight()/Resources.TILE_WIDTH) + 10;
-  //     let x: number = Math.floor(Math.abs(Math.random() * btfWn) % this.xTiles) * Resources.TILE_WIDTH;
-  //     let y: number = Math.floor(Math.abs(Math.random() * btfHn) % this.yTiles) * Resources.TILE_WIDTH;
-  //     //avoid the home cell.
-  //     while (x == x0 && y == y0) {
-  //       x = Math.floor(Math.abs(Math.random() * btfWn) % this.xTiles) * Resources.TILE_WIDTH;
-  //       y = Math.floor(Math.abs(Math.random() * btfHn) % this.yTiles) * Resources.TILE_WIDTH;
-  //     }
-  //     powerup.setPosition(x, y);
-  //   }
-  // }
+  initPowerupPos(powerup: Powerup) {
+    if (powerup.getType() == Powerup.HOME || powerup.getType() == Powerup.HOME_DESTROYED) {
+      let x: number = Math.floor(this.xTiles/2) * Resources.TILE_WIDTH;
+      let y: number = (this.yTiles - 1) * Resources.TILE_WIDTH;
+      powerup.setPosition(x, y);
+    } else {
+      let x0: number = Math.floor(this.xTiles/2) * Resources.TILE_WIDTH;
+      let y0: number = (this.yTiles - 1) * Resources.TILE_WIDTH;
+      let btfWn = Math.floor(this.getWidth()/Resources.TILE_WIDTH) + 10;
+      let btfHn = Math.floor(this.getHeight()/Resources.TILE_WIDTH) + 10;
+      let x: number = Math.floor(Math.abs(Math.random() * btfWn) % this.xTiles) * Resources.TILE_WIDTH;
+      let y: number = Math.floor(Math.abs(Math.random() * btfHn) % this.yTiles) * Resources.TILE_WIDTH;
+      //avoid the home cell.
+      while (x == x0 && y == y0) {
+        x = Math.floor(Math.abs(Math.random() * btfWn) % this.xTiles) * Resources.TILE_WIDTH;
+        y = Math.floor(Math.abs(Math.random() * btfHn) % this.yTiles) * Resources.TILE_WIDTH;
+      }
+      powerup.setPosition(x, y);
+    }
+  }
 
 }
