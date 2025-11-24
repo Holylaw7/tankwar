@@ -3,6 +3,8 @@ import { Tank } from "./Tank";
 import { KeyCode } from "@kit.InputKit";
 import { BattleField } from "../BattleField";
 import { Tanks } from "../Tanks";
+import { Bullet } from "../actor/Bullet";
+import { Bullets } from "../Bullets";
 
 export class PlayerTank extends Tank {
   private avaiableLife: number = 3;
@@ -147,35 +149,35 @@ export class PlayerTank extends Tank {
 
   }
 
-  // shoot(): Bullet | null {
-  //   let bullet: Bullet | null = null;
-  //   let bulletCount = Bullets.getPlayerBulletCount();
-  //   if (this.isShooting() && bulletCount < this.avaiableBullets) {
-  //     this.setShooting( false);
-  //     this.setDirection( BattleField.NONE);
-  //     bullet = Bullets.getFreeBullet();
-  //     if (bullet != null) {
-  //       if(Resources.isPlayingSound){
-  //         Resources.playSound(Resources.SHOOT_SOUND);
-  //       }
-  //       let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
-  //       let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
-  //       bullet.setSpeed(Resources.TILE_WIDTH / 2);
-  //       bullet.setDirection(this.currentDirection);
-  //       if (this.grade >= this.GRADE_BREAK_WATER) {
-  //         bullet.setStrength(Bullets.GRADE_BREAK_WATER);
-  //       } else if (this.grade >= this.GRADE_BREAK_CONCRETE_WALL) {
-  //         bullet.setStrength(Bullets.GRADE_BREAK_CONCRETE_WALL);
-  //       } else {
-  //         bullet.setStrength(Bullets.GRADE_DEFAULT);
-  //       }
-  //       bullet.setPosition(x , y);
-  //       bullet.setFriendly(true);
-  //       bullet.setVisible(true);
-  //     }
-  //   }
-  //   return bullet;
-  // }
+  shoot(): Bullet | null {
+    let bullet: Bullet | null = null;
+    let bulletCount = Bullets.getPlayerBulletCount();
+    if (this.isShooting() && bulletCount < this.avaiableBullets) {
+      this.setShooting( false);
+      this.setDirection( BattleField.NONE);
+      bullet = Bullets.getFreeBullet();
+      if (bullet != null) {
+        // if(Resources.isPlayingSound){
+        //   Resources.playSound(Resources.SHOOT_SOUND);
+        // }
+        let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
+        let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
+        bullet.setSpeed(Resources.TILE_WIDTH / 2);
+        bullet.setDirection(this.currentDirection);
+        if (this.grade >= this.GRADE_BREAK_WATER) {
+          bullet.setStrength(Bullet.GRADE_BREAK_WATER);
+        } else if (this.grade >= this.GRADE_BREAK_CONCRETE_WALL) {
+          bullet.setStrength(Bullet.GRADE_BREAK_CONCRETE_WALL);
+        } else {
+          bullet.setStrength(Bullet.GRADE_DEFAULT);
+        }
+        bullet.setPosition(x , y);
+        bullet.setFriendly(true);
+        bullet.setVisible(true);
+      }
+    }
+    return bullet;
+  }
 
   stop() {
     this.setDirection( BattleField.NONE);

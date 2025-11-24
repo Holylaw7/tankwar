@@ -4,6 +4,7 @@ import { Layer, LayerManager } from '@ohos/core';
 import { Actor } from '../actors/Actor';
 import { Powerup } from '../actors/actor/Powerup';
 import { BattleField } from '../actors/BattleField';
+import { Bullets } from '../actors/Bullets';
 import { Powerups } from '../actors/Powerups';
 import { EnemyTank } from '../actors/tank/EnemyTank';
 import { PlayerTank } from '../actors/tank/PlayerTank';
@@ -75,6 +76,11 @@ export struct GameScene {
           Tanks.setBattleField(this.battleField);
           Tanks.setLayerManager(this.layerManager);
 
+          Bullets.create();
+          Bullets.setBattleField(this.battleField);
+          Bullets.setLayerManager(this.layerManager);
+
+
           this.playerTank = Tanks.getPlayerTank();
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
@@ -119,7 +125,7 @@ export struct GameScene {
     this.playerTank!.initTank();
     this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
     // Tanks.explodeAllEnemies();
-    // Bullets.stopAllBullets();
+    Bullets.stopAllBullets();
     // Explosions.stopAllExplosions();
     Powerups.removeAllPowerups();
     Powerups.putNewPowerup(Powerup.HOME);

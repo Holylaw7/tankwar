@@ -1,6 +1,8 @@
 import Resources from "../../Resources";
 import { GameScene } from "../../screen/GameScene";
+import { Bullet } from "../actor/Bullet";
 import { BattleField } from "../BattleField";
+import { Bullets } from "../Bullets";
 import { Tanks } from "../Tanks";
 import { Tank } from "./Tank";
 
@@ -72,35 +74,35 @@ export abstract  class EnemyTank extends  Tank{
     }
   }
 
-  // shoot(): Bullet | null {
-  //   let bullet: Bullet | null = null;
-  //   let tickTime = Date.now();
-  //   let canShoot: boolean = (tickTime - this.startShootingTime) > this.minimumShootingPeriod;
-  //   canShoot &&= this.getDirection() != BattleField.NONE;
-  //   if (this.isShooting() && canShoot) {
-  //     this.startShootingTime = tickTime;
-  //     bullet = Bullets.getFreeBullet();
-  //     if (bullet != null) {
-  //       let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
-  //       let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
-  //       bullet.setSpeed(Resources.TILE_WIDTH / 2);
-  //       bullet.setDirection(this.getDirection());
-  //       if (this.getType() == Tanks.TYPE_HEAVY) {
-  //         bullet.setStrength(Bullets.GRADE_BREAK_CONCRETE_WALL);
-  //       } else {
-  //         bullet.setStrength(Bullets.GRADE_DEFAULT);
-  //       }
-  //       bullet.setPosition(x, y);
-  //       bullet.setFriendly(false);
-  //       bullet.setVisible(true);
-  //     }
-  //   }
-  //   return bullet;
-  // }
+  shoot(): Bullet | null {
+    let bullet: Bullet | null = null;
+    let tickTime = Date.now();
+    let canShoot: boolean = (tickTime - this.startShootingTime) > this.minimumShootingPeriod;
+    canShoot &&= this.getDirection() != BattleField.NONE;
+    if (this.isShooting() && canShoot) {
+      this.startShootingTime = tickTime;
+      bullet = Bullets.getFreeBullet();
+      if (bullet != null) {
+        let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
+        let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
+        bullet.setSpeed(Resources.TILE_WIDTH / 2);
+        bullet.setDirection(this.getDirection());
+        if (this.getType() == Tanks.TYPE_HEAVY) {
+          bullet.setStrength(Bullet.GRADE_BREAK_CONCRETE_WALL);
+        } else {
+          bullet.setStrength(Bullet.GRADE_DEFAULT);
+        }
+        bullet.setPosition(x, y);
+        bullet.setFriendly(false);
+        bullet.setVisible(true);
+      }
+    }
+    return bullet;
+  }
 
   explode() {
     if (this.getType() == Tanks.TYPE_HEAVY && this.hasPrize && this.blood == 4) {
-      // GameScene.canPutPowerup = true;
+      GameScene.canPutPowerup = true;
       this.hasPrize = false;
     }
     this.blood--;

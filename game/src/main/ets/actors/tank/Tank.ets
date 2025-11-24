@@ -1,6 +1,7 @@
 import { LayerManager, Sprite } from "@ohos/core";
 import Resources from "../../Resources";
 import { Actor } from "../Actor";
+import { Bullet } from "../actor/Bullet";
 import { BattleField } from "../BattleField";
 import { Tanks } from "../Tanks";
 
@@ -42,19 +43,19 @@ export abstract class Tank extends Sprite implements Actor{
     if (this.isVisible()) {
       this.think();
       this.drive();
-      // this.shoot();
+      this.shoot();
     }
   }
 
   abstract think();
 
-  // abstract  shoot() : Bullet|null;
+  abstract  shoot() : Bullet|null;
 
   tryMove(dx: number, dy: number) {
     this.move(dx, dy);
-    // if (Tanks.overlapsTank(this)){
-    //   this.move(-dx, -dy);
-    // }
+    if (Tanks.overlapsTank(this)){
+      this.move(-dx, -dy);
+    }
   }
 
   drive() {
