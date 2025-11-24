@@ -11,6 +11,7 @@ import { PlayerTank } from '../actors/tank/PlayerTank';
 import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
 import ResourceManager from '../Resources';
+import { KeyCode } from '@kit.InputKit';
 
 @Entry
 @Component
@@ -96,7 +97,77 @@ export struct GameScene {
     .height('100%')
     .width('100%')
     .onKeyEvent((e:KeyEvent)=>{
-
+      if (e.type === KeyType.Down) {
+        let gameAction: number = 0;
+        if (this.isGameover) {
+          return;
+        }
+        switch (e.keyCode) {
+          case KeyCode.KEYCODE_2:
+          case KeyCode.KEYCODE_DPAD_DOWN:
+            gameAction = KeyCode.KEYCODE_DPAD_DOWN
+            break;
+          case KeyCode.KEYCODE_8:
+          case KeyCode.KEYCODE_DPAD_UP:
+            gameAction = KeyCode.KEYCODE_DPAD_UP
+            break;
+          case KeyCode.KEYCODE_4:
+          case KeyCode.KEYCODE_DPAD_LEFT:
+            gameAction = KeyCode.KEYCODE_DPAD_LEFT;
+            break;
+          case KeyCode.KEYCODE_6:
+          case KeyCode.KEYCODE_DPAD_RIGHT:
+            gameAction = KeyCode.KEYCODE_DPAD_RIGHT;
+            break;
+          case KeyCode.KEYCODE_5:
+          case KeyCode.KEYCODE_SPACE:
+          case KeyCode.KEYCODE_DPAD_CENTER:
+            gameAction = KeyCode.KEYCODE_DPAD_CENTER;
+            break;
+          case KeyCode.KEYCODE_ENTER:
+            // this.gameOver();
+            break;
+        }
+        if (!this.isGameover) {
+          this.playerTank!.keyPressed(gameAction);
+        }
+      } else {
+        if (e.type === KeyType.Up) {
+          let gameAction: number = 0;
+          if (this.isGameover) {
+            return;
+          }
+          switch (e.keyCode) {
+            case KeyCode.KEYCODE_2:
+            case KeyCode.KEYCODE_DPAD_UP:
+              gameAction = KeyCode.KEYCODE_DPAD_UP;
+              break;
+            case KeyCode.KEYCODE_8:
+            case KeyCode.KEYCODE_DPAD_DOWN:
+              gameAction = KeyCode.KEYCODE_DPAD_DOWN;
+              break;
+            case KeyCode.KEYCODE_5:
+            case KeyCode.KEYCODE_SPACE:
+            case KeyCode.KEYCODE_ENTER:
+            case KeyCode.KEYCODE_DPAD_CENTER:
+              gameAction = KeyCode.KEYCODE_DPAD_CENTER;
+              break;
+            case KeyCode.KEYCODE_4:
+            case KeyCode.KEYCODE_DPAD_LEFT:
+              gameAction = KeyCode.KEYCODE_DPAD_LEFT;
+              break;
+            case KeyCode.KEYCODE_6:
+            case KeyCode.KEYCODE_DPAD_RIGHT:
+              gameAction = KeyCode.KEYCODE_DPAD_RIGHT;
+              break;
+            default:
+              break;
+          }
+          if (!this.isGameover) {
+            this.playerTank!.keyReleased(gameAction);
+          }
+        }
+      }
     })
   }
 

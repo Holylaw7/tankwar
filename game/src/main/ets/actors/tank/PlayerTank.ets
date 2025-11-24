@@ -28,6 +28,8 @@ export class PlayerTank extends Tank {
   private invulnerablePeriod: number = 30000;
   private switchImage: boolean = false;
   private immobilizedStartTime: number = 0;
+  private keyPressTimerId:number = 0;
+  private isKeyRelease:boolean = false;
 
   constructor() {
     let img: ImageBitmap = Resources.getImage(Resources.PLAYER);
@@ -84,68 +86,61 @@ export class PlayerTank extends Tank {
     if (this.getDirection() != BattleField.NONE) {
       this.currentDirection = this.getDirection();
     }
+    if(this.isKeyRelease){
+      this.isKeyRelease = false;
+    }
   }
 
   keyReleased(gameAction: number) {
-    let wt: number = 200;
-    switch (gameAction) {
-      case KeyCode.KEYCODE_DPAD_UP:
-        // this.setDirection(BattleField.NORTH);
-        break;
-      case KeyCode.KEYCODE_DPAD_DOWN:
-        // this.setDirection(BattleField.SOUTH);
-        break;
-      case KeyCode.KEYCODE_DPAD_LEFT:
-        // this.setDirection(BattleField.WEST);
-        break;
-      case KeyCode.KEYCODE_DPAD_RIGHT:
-        // this.setDirection(BattleField.EAST);
-        break;
-      case KeyCode.KEYCODE_DPAD_CENTER:
-        // this.setDirection(BattleField.NONE);
-        break;
+    if(!this.isKeyRelease){
+      this.keyPressTimerId = setInterval(async () => {
+        this.setDirection(BattleField.NONE);
+        clearInterval(this.keyPressTimerId);
+        this.isKeyRelease = true;
+      }, 1000)
+
     }
   }
 
   think(): void {
-    // if (this.grade == this.NEW_BORN) {
-    //   this.setNewBornTimer(this.getNewBornTimer()+1)
-    //   if (this.getNewBornTimer() > 4) {
-    //     this.grade = this.MIN_GRADE;
-    //     this.setDirection(BattleField.NONE);
-    //     this.currentDirection = BattleField.NORTH;
-    //     this.setNewBornTimer( 0);
-    //     this.setFrame(0);
-    //     this.invulnerableTime = Date.now();
-    //     this.invulnerabilityTicks = this.invulnerablePeriod / 4;
-    //     this.sheild!.setPosition(this.getX(), this.getY());
-    //     this.sheild!.setVisible(true);
-    //   } else {
-    //     try {
-    //       this.setFrame(this.getNewBornTimer() * 9 - 1);
-    //     } catch (e) {
-    //       //System.out.println("Playertank");
-    //     }
-    //   }
-    // } else {
-    //   let tickTime = Date.now();
-    //   if (tickTime - this.invulnerableTime > this.invulnerabilityTicks) {
-    //     this.sheild!.setVisible(false);
-    //   } else {
-    //     this.sheild!.setPosition(this.getX(), this.getY());
-    //     this.sheild!.setVisible(true);
-    //   }
-    //   this.changeDirection(this.getDirection());
-    //   if (this.currentDirection != BattleField.NONE) {
-    //     this.switchImage = !this.switchImage;
-    //     let offset: number = this.switchImage ? 0 : 1;
-    //     try {
-    //       this.setFrame(this.currentDirection * 9 + Math.floor((this.grade - 1) / 2) * 2 + offset);
-    //     } catch (e) {
-    //       //System.out.println("Playertank1");
-    //     }
-    //   }
-    // }
+    if (this.grade == this.NEW_BORN) {
+      this.setNewBornTimer(this.getNewBornTimer()+1)
+      if (this.getNewBornTimer() > 4) {
+        this.grade = this.MIN_GRADE;
+        this.setDirection(BattleField.NONE);
+        this.currentDirection = BattleField.NORTH;
+        this.setNewBornTimer( 0);
+        this.setFrame(0);
+        this.invulnerableTime = Date.now();
+        this.invulnerabilityTicks = this.invulnerablePeriod / 4;
+        // this.sheild!.setPosition(this.getX(), this.getY());
+        // this.sheild!.setVisible(true);
+      } else {
+        try {
+          this.setFrame(this.getNewBornTimer() * 9 - 1);
+        } catch (e) {
+          //System.out.println("Playertank");
+        }
+      }
+    } else {
+      let tickTime = Date.now();
+      if (tickTime - this.invulnerableTime > this.invulnerabilityTicks) {
+        // this.sheild!.setVisible(false);
+      } else {
+        // this.sheild!.setPosition(this.getX(), this.getY());
+        // this.sheild!.setVisible(true);
+      }
+      this.changeDirection(this.getDirection());
+      if (this.currentDirection != BattleField.NONE) {
+        this.switchImage = !this.switchImage;
+        let offset: number = this.switchImage ? 0 : 1;
+        try {
+          this.setFrame(this.currentDirection * 9 + Math.floor((this.grade - 1) / 2) * 2 + offset);
+        } catch (e) {
+          //System.out.println("Playertank1");
+        }
+      }
+    }
 
   }
 
