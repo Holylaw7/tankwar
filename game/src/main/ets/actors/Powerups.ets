@@ -1,6 +1,8 @@
 import { LayerManager } from "@ohos/core";
 import { Powerup } from "./actor/Powerup";
+import { Score } from "./actor/Score";
 import { BattleField } from "./BattleField";
+import { Scores } from "./Scores";
 import { PlayerTank } from "./tank/PlayerTank";
 
 export class Powerups {
@@ -61,11 +63,11 @@ export class Powerups {
       if (Powerups.POWERUPS[i].isVisible()) {
         powerup = Powerups.POWERUPS[i];
         if (powerup.collidesWithSprite(tank)) {
-          // tank.upgrade(powerup);
+          tank.upgrade(powerup);
           if (!(powerup.getType() == Powerup.HOME || powerup.getType() == Powerup.HOME_DESTROYED)) {
             powerup.setVisible(false);
-            // Scores.show(tank.getX(), tank.getY(), Score.SCORE_500);
-            // tank.addScore(500);
+            Scores.show(tank.getX(), tank.getY(), Score.SCORE_500);
+            tank.addScore(500);
           }
         }
       }

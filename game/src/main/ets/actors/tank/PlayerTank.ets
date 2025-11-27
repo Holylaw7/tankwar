@@ -5,6 +5,8 @@ import { BattleField } from "../BattleField";
 import { Tanks } from "../Tanks";
 import { Bullet } from "../actor/Bullet";
 import { Bullets } from "../Bullets";
+import { Powerup } from "../actor/Powerup";
+import { Powerups } from "../Powerups";
 
 export class PlayerTank extends Tank {
   private avaiableLife: number = 3;
@@ -20,7 +22,7 @@ export class PlayerTank extends Tank {
   private NEW_BORN: number = 9;
   private grade: number = this.MIN_GRADE;
   private avaiableBullets: number = 1;
-  // private sheild: Powerup | null = null;
+  private sheild: Powerup | null = null;
   private score: number = 0;
   private currentDirection: number = BattleField.NONE;
   private invulnerabilityTicks: number = 0;
@@ -35,7 +37,7 @@ export class PlayerTank extends Tank {
     let img: ImageBitmap = Resources.getImage(Resources.PLAYER);
     super(img, img.width / 9, img.height / 4);
     this.setSpeed(Resources.TILE_WIDTH/4);
-    // this.sheild = Powerups.getInvulnerable();
+    this.sheild = Powerups.getInvulnerable();
   }
 
   initTank() {
@@ -113,8 +115,8 @@ export class PlayerTank extends Tank {
         this.setFrame(0);
         this.invulnerableTime = Date.now();
         this.invulnerabilityTicks = this.invulnerablePeriod / 4;
-        // this.sheild!.setPosition(this.getX(), this.getY());
-        // this.sheild!.setVisible(true);
+        this.sheild!.setPosition(this.getX(), this.getY());
+        this.sheild!.setVisible(true);
       } else {
         try {
           this.setFrame(this.getNewBornTimer() * 9 - 1);
@@ -125,10 +127,10 @@ export class PlayerTank extends Tank {
     } else {
       let tickTime = Date.now();
       if (tickTime - this.invulnerableTime > this.invulnerabilityTicks) {
-        // this.sheild!.setVisible(false);
+        this.sheild!.setVisible(false);
       } else {
-        // this.sheild!.setPosition(this.getX(), this.getY());
-        // this.sheild!.setVisible(true);
+        this.sheild!.setPosition(this.getX(), this.getY());
+        this.sheild!.setVisible(true);
       }
       this.changeDirection(this.getDirection());
       if (this.currentDirection != BattleField.NONE) {
@@ -180,65 +182,65 @@ export class PlayerTank extends Tank {
   }
 
   explode() {
-    // if (!this.isInvulnerable()) {
-    //   if (this.grade >= this.GRADE_BREAK_WATER) {
-    //     this.grade--;
-    //   } else {
-    //     this.avaiableLife--;
-    //     this.setVisible(false)
-    //     super.explode();
-    //   }
-    // }
+    if (!this.isInvulnerable()) {
+      if (this.grade >= this.GRADE_BREAK_WATER) {
+        this.grade--;
+      } else {
+        this.avaiableLife--;
+        this.setVisible(false)
+        super.explode();
+      }
+    }
   }
 
-  // isInvulnerable(): boolean {
-  //   return this.sheild!.isVisible();
-  // }
+  isInvulnerable(): boolean {
+    return this.sheild!.isVisible();
+  }
 
-  // upgrade(powerup: Powerup) {
-  //   switch (powerup.getType()) {
-  //     case Powerup.CLOCK:
-  //       // this.immobilizedStartTime = Date.now();
-  //       break;
-  //     case Powerup.STAR:
-  //       this.grade++;
-  //       if (this.grade > this.MAX_GRADE) {
-  //         this.grade = this.MAX_GRADE;
-  //       }
-  //       switch (this.grade) {
-  //         case this.GRADE_SPEED:
-  //           this.setSpeed(this.getSpeed()*2) ;
-  //           let x = this.getX();
-  //           let y = this.getY();
-  //           x = Math.floor(x / this.getSpeed()) * this.getSpeed();
-  //           y = Math.floor(y / this.getSpeed()) * this.getSpeed();
-  //           this.setPosition(x, y);
-  //           break;
-  //         case this.GRADE_TWO_BULLETS:
-  //           this.avaiableBullets = 2;
-  //           break;
-  //         case this.GRADE_THREE_BULLETS:
-  //           this.avaiableBullets = 3;
-  //           break;
-  //       }
-  //       break;
-  //     case Powerup.SHIELD:
-  //       this.invulnerableTime = Date.now();
-  //       this.invulnerabilityTicks = this.invulnerablePeriod;
-  //       this.sheild!.setPosition(this.getX(), this.getY());
-  //       this.sheild!.setVisible(true);
-  //       break;
-  //     case Powerup.BOMB:
-  //       Tanks.explodeAllEnemies();
-  //       break;
-  //     case Powerup.TANK:
-  //       this.avaiableLife++;
-  //       break;
-  //     case Powerup.SHOVEL:
-  //       this.getBattleField()!.makeHomeConcreteWall();
-  //       break;
-  //   }
-  // }
+  upgrade(powerup: Powerup) {
+    switch (powerup.getType()) {
+      case Powerup.CLOCK:
+        this.immobilizedStartTime = Date.now();
+        break;
+      case Powerup.STAR:
+        this.grade++;
+        if (this.grade > this.MAX_GRADE) {
+          this.grade = this.MAX_GRADE;
+        }
+        switch (this.grade) {
+          case this.GRADE_SPEED:
+            this.setSpeed(this.getSpeed()*2) ;
+            let x = this.getX();
+            let y = this.getY();
+            x = Math.floor(x / this.getSpeed()) * this.getSpeed();
+            y = Math.floor(y / this.getSpeed()) * this.getSpeed();
+            this.setPosition(x, y);
+            break;
+          case this.GRADE_TWO_BULLETS:
+            this.avaiableBullets = 2;
+            break;
+          case this.GRADE_THREE_BULLETS:
+            this.avaiableBullets = 3;
+            break;
+        }
+        break;
+      case Powerup.SHIELD:
+        this.invulnerableTime = Date.now();
+        this.invulnerabilityTicks = this.invulnerablePeriod;
+        this.sheild!.setPosition(this.getX(), this.getY());
+        this.sheild!.setVisible(true);
+        break;
+      case Powerup.BOMB:
+        Tanks.explodeAllEnemies();
+        break;
+      case Powerup.TANK:
+        this.avaiableLife++;
+        break;
+      case Powerup.SHOVEL:
+        this.getBattleField()!.makeHomeConcreteWall();
+        break;
+    }
+  }
 
 
 }

@@ -13,6 +13,7 @@ import Resources from '../Resources';
 import ResourceManager from '../Resources';
 import { KeyCode } from '@kit.InputKit';
 import { Explosions } from '../actors/Explosions';
+import { Scores } from '../actors/Scores';
 
 @Entry
 @Component
@@ -85,6 +86,9 @@ export struct GameScene {
           Explosions.create();
           Explosions.setBattleField(this.battleField);
           Explosions.setLayerManager(this.layerManager);
+
+          Scores.create();
+          Scores.setLayerManager(this.layerManager);
 
           this.playerTank = Tanks.getPlayerTank();
           this.layerManager.append(this.battleField);

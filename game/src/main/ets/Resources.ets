@@ -3,7 +3,7 @@ import { audio } from "@kit.AudioKit";
 import { BusinessError } from "@kit.BasicServicesKit";
 
 export default class Resources{
-  public static TILE_WIDTH:number=24;
+  public static TILE_WIDTH:number=48;
   public static BATTLE_FIELD_X:number = 0;
   public static BATTLE_FIELD_Y:number = 0;
   public static SHOW_GRID:boolean = false;

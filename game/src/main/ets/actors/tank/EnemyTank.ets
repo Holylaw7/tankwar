@@ -3,6 +3,7 @@ import { GameScene } from "../../screen/GameScene";
 import { Bullet } from "../actor/Bullet";
 import { BattleField } from "../BattleField";
 import { Bullets } from "../Bullets";
+import { Scores } from "../Scores";
 import { Tanks } from "../Tanks";
 import { Tank } from "./Tank";
 
@@ -108,12 +109,12 @@ export abstract  class EnemyTank extends  Tank{
     this.blood--;
     if (this.blood == 0) {
       super.explode();
-      // Scores.show(this.getX(), this.getY(), this.score);
-      // GameScene.enemyTankRemains--;
-      // if (this.hasPrize) {
-      //   GameScene.canPutPowerup = true;
-      // }
-      // GameScene.enemyTanksCount[this.getType()]++;
+      Scores.show(this.getX(), this.getY(), this.score);
+      GameScene.enemyTankRemains--;
+      if (this.hasPrize) {
+        GameScene.canPutPowerup = true;
+      }
+      GameScene.enemyTanksCount[this.getType()]++;
     }
   }
 
