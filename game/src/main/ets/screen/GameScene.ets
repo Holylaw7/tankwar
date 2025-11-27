@@ -12,6 +12,7 @@ import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
 import ResourceManager from '../Resources';
 import { KeyCode } from '@kit.InputKit';
+import { Explosions } from '../actors/Explosions';
 
 @Entry
 @Component
@@ -81,6 +82,9 @@ export struct GameScene {
           Bullets.setBattleField(this.battleField);
           Bullets.setLayerManager(this.layerManager);
 
+          Explosions.create();
+          Explosions.setBattleField(this.battleField);
+          Explosions.setLayerManager(this.layerManager);
 
           this.playerTank = Tanks.getPlayerTank();
           this.layerManager.append(this.battleField);
@@ -195,9 +199,9 @@ export struct GameScene {
     // }
     this.playerTank!.initTank();
     this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
-    // Tanks.explodeAllEnemies();
+    Tanks.explodeAllEnemies();
     Bullets.stopAllBullets();
-    // Explosions.stopAllExplosions();
+    Explosions.stopAllExplosions();
     Powerups.removeAllPowerups();
     Powerups.putNewPowerup(Powerup.HOME);
     GameScene.enemyTankRemains = GameScene.TOTAL_ENEMY_TANKS;

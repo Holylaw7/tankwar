@@ -139,16 +139,16 @@ export class Tanks {
     }
   }
 
-  // public static explodeAllEnemies() {
-  //   for (let i = 1; i < Tanks.TANKS.length; ++i) {
-  //     let tank: EnemyTank = Tanks.TANKS[i] as EnemyTank;
-  //     if (tank.isVisible()) {
-  //       tank.setBlood(1);
-  //       tank.explode();
-  //     }
-  //     tank.setImmobilizedStartTime(0)
-  //   }
-  // }
+  public static explodeAllEnemies() {
+    for (let i = 1; i < Tanks.TANKS.length; ++i) {
+      let tank: EnemyTank = Tanks.TANKS[i] as EnemyTank;
+      if (tank.isVisible()) {
+        tank.setBlood(1);
+        tank.explode();
+      }
+      tank.setImmobilizedStartTime(0)
+    }
+  }
 
 
 }

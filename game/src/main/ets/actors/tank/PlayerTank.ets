@@ -97,7 +97,7 @@ export class PlayerTank extends Tank {
         this.setDirection(BattleField.NONE);
         clearInterval(this.keyPressTimerId);
         this.isKeyRelease = true;
-      }, 1000)
+      }, 2000)
 
     }
   }

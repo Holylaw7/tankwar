@@ -3,10 +3,12 @@ import Resources from "../../Resources";
 import { Actor } from "../Actor";
 import { BattleField } from "../BattleField";
 import { Bullets } from "../Bullets";
+import { Explosions } from "../Explosions";
 import { Powerups } from "../Powerups";
 import { EnemyTank } from "../tank/EnemyTank";
 import { PlayerTank } from "../tank/PlayerTank";
 import { Tanks } from "../Tanks";
+import { Explosion } from "./Explosion";
 
 export class Bullet extends Sprite implements Actor {
   public static GRADE_DEFAULT: number = 1;
@@ -140,7 +142,7 @@ export class Bullet extends Sprite implements Actor {
     this.setVisible(false);
     let x = this.getX() - Resources.TILE_WIDTH/2 + this.getWidth()/2;
     let y = this.getY() - Resources.TILE_WIDTH/2 + this.getHeight()/2;
-    // Explosions.explode(x, y, Explosion.SMALL);
+    Explosions.explode(x, y, Explosion.SMALL);
   }
 
   setLayerManager(manager: LayerManager) {
