@@ -75,11 +75,11 @@ export class Bullet extends Sprite implements Actor {
     }
 
     //check to see if hit player's home
-    // if (Powerups.isHittingHome(this)) {
-    //   //TODO: Game Over
-    //   this.explode();
-    //   return;
-    // }
+    if (Powerups.isHittingHome(this)) {
+      //TODO: Game Over
+      this.explode();
+      return;
+    }
     // See if it hit a wall.
     if (this.battleField!.hitWall(x, y, this.strength)) {
       this.explode();

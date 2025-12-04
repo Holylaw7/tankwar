@@ -1,4 +1,5 @@
 import { LayerManager } from "@ohos/core";
+import { Bullet } from "./actor/Bullet";
 import { Powerup } from "./actor/Powerup";
 import { Score } from "./actor/Score";
 import { BattleField } from "./BattleField";
@@ -81,22 +82,22 @@ export class Powerups {
     }
   }
 
-  // public static isHittingHome(bullet: Bullet): boolean {
-  //   let bRet: boolean = false;
-  //   let home: Powerup | null = null;
-  //   for (let i = 1; i < Powerups.POWERUPS.length; i++) {
-  //     if (Powerups.POWERUPS[i].isVisible() && Powerups.POWERUPS[i].getType() == Powerup.HOME) {
-  //       home = Powerups.POWERUPS[i];
-  //     }
-  //   }
-  //   if (home != null) {
-  //     bRet = bullet.collidesWithSprite(home);
-  //     if (bRet) {
-  //       home.setType(Powerup.HOME_DESTROYED);
-  //     }
-  //   }
-  //   return bRet;
-  // }
+  public static isHittingHome(bullet: Bullet): boolean {
+    let bRet: boolean = false;
+    let home: Powerup | null = null;
+    for (let i = 1; i < Powerups.POWERUPS.length; i++) {
+      if (Powerups.POWERUPS[i].isVisible() && Powerups.POWERUPS[i].getType() == Powerup.HOME) {
+        home = Powerups.POWERUPS[i];
+      }
+    }
+    if (home != null) {
+      bRet = bullet.collidesWithSprite(home);
+      if (bRet) {
+        home.setType(Powerup.HOME_DESTROYED);
+      }
+    }
+    return bRet;
+  }
 
   static getInvulnerable(): Powerup {
     return Powerups.POWERUPS[0];

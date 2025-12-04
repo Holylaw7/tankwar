@@ -1,4 +1,5 @@
 import { LayerManager } from "@ohos/core";
+import Resources from "../Resources";
 import { Explosion } from "./actor/Explosion";
 import { BattleField } from "./BattleField";
 
@@ -20,9 +21,9 @@ export class Explosions {
         explosion.setFrame(0);
         explosion.setStrength(strength);
         explosion.setVisible(true);
-        // if (Resources.isPlayingSound) {
-        //   Resources.playSound(Resources.EXPLODE_SOUND);
-        // }
+        if (Resources.isPlayingSound) {
+          Resources.playSound(Resources.EXPLODE_SOUND);
+        }
         return explosion;
       }
     }
