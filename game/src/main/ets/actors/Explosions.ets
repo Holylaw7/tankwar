@@ -1,7 +1,6 @@
 import { LayerManager } from "@ohos/core";
 import Resources from "../Resources";
 import { Explosion } from "./actor/Explosion";
-import { BattleField } from "./BattleField";
 
 export class Explosions {
   public static EXPLOSIONS: Explosion[] = [];
@@ -39,17 +38,9 @@ export class Explosions {
   public static setLayerManager(manager: LayerManager) {
     if (manager != null) {
       for (let i = 0; i < Explosions.EXPLOSIONS.length; i++){
-        Explosions.EXPLOSIONS[i].setLayerManager(manager);
         manager.append(Explosions.EXPLOSIONS[i]);
       }
     }
   }
 
-  public static setBattleField(field: BattleField) {
-    if (field != null) {
-      for (let i = 0; i < Explosions.EXPLOSIONS.length; i++){
-        Explosions.EXPLOSIONS[i].setBattleField(field);
-      }
-    }
-  }
 }

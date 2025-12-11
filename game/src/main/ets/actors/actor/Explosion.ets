@@ -10,8 +10,6 @@ export class Explosion extends Sprite implements Actor{
     [0, 1, 1, 2, 2],
     [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
   ];
-  private battleField: BattleField|null|undefined;
-  private layerManager: LayerManager|null|undefined;
 
   constructor(strength: number) {
     let img: ImageBitmap = Resources.getImage(Resources.EXPLODE)
@@ -34,14 +32,6 @@ export class Explosion extends Sprite implements Actor{
 
   setStrength(strength: number) {
     this.setFrameSequence(this.frameSeq[strength]);
-  }
-
-  setLayerManager(manager: LayerManager) {
-    this.layerManager = manager;
-  }
-
-  setBattleField(field: BattleField) {
-    this.battleField = field;
   }
 
 }

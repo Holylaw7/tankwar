@@ -1,7 +1,6 @@
-import { LayerManager, Sprite } from "@ohos/core";
+import { Sprite } from "@ohos/core";
 import Resources from "../../Resources";
 import { Actor } from "../Actor";
-import { BattleField } from "../BattleField";
 
 export class Score extends Sprite implements Actor{
   public static SCORE_100: number = 0;

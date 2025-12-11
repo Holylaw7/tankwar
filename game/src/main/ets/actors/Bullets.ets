@@ -16,7 +16,6 @@ export class Bullets {
   public static setLayerManager(manager: LayerManager) {
     if (manager != null) {
       for (let i = 0; i < Bullets.BULLETS.length; i++){
-        Bullets.BULLETS[i].setLayerManager(manager);
         manager.append(Bullets.BULLETS[i]);
       }
     }

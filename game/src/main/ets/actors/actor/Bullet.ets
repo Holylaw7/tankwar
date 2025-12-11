@@ -21,7 +21,6 @@ export class Bullet extends Sprite implements Actor {
   private dy: number = 0;
 
   private battleField: BattleField|null|undefined;
-  private layerManager: LayerManager|null|undefined;
 
   constructor(strength: number, direction: number, speed: number) {
     let img: ImageBitmap = Resources.getImage(Resources.BULLET);
@@ -143,10 +142,6 @@ export class Bullet extends Sprite implements Actor {
     let x = this.getX() - Resources.TILE_WIDTH/2 + this.getWidth()/2;
     let y = this.getY() - Resources.TILE_WIDTH/2 + this.getHeight()/2;
     Explosions.explode(x, y, Explosion.SMALL);
-  }
-
-  setLayerManager(manager: LayerManager) {
-    this.layerManager = manager;
   }
 
   setBattleField(field: BattleField) {
