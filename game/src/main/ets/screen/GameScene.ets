@@ -241,9 +241,9 @@ export struct GameScene {
     // }
     this.drawScoreBar(g);
     this.layerManager.paint(g)
-    // if(this.gameStatus!.isVisible()){
-    //   this.gameStatus!.paint(g);
-    // }
+    if(this.gameStatus!.isVisible()){
+      this.gameStatus!.paint(g);
+    }
   }
 
   drawScoreBar(g: CanvasRenderingContext2D) {
