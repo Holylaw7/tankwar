@@ -10,11 +10,12 @@ import { EnemyTank } from '../actors/tank/EnemyTank';
 import { PlayerTank } from '../actors/tank/PlayerTank';
 import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
-import ResourceManager from '../Resources';
+// 删除这行重复的导入: import ResourceManager from '../Resources';
 import { KeyCode } from '@kit.InputKit';
 import { Explosions } from '../actors/Explosions';
 import { Scores } from '../actors/Scores';
 import { router } from '@kit.ArkUI';
+import { common } from '@kit.AbilityKit';
 
 @Entry
 @Component
@@ -47,13 +48,14 @@ export struct GameScene {
   private timeTaken: number = 0;
 
   private gameStatus: Sprite | null = null;
-  private imgGameover: ImageBitmap = Resources.getImage(Resources.GAME_OVER_SMALL);
-  private imgPause: ImageBitmap = Resources.getImage(Resources.PAUSE);
-  private imgNumberBlack: ImageBitmap = Resources.getImage(Resources.NUMBER_BLACK);
-  private imgEnemyIcon: ImageBitmap = Resources.getImage(Resources.ENEMY_ICON);
-  private imgIP: ImageBitmap = Resources.getImage(Resources.IP);
-  private imgFlag: ImageBitmap = Resources.getImage(Resources.FLAG);
-  private imgPlayerIcon: ImageBitmap = Resources.getImage(Resources.PLAYER_ICON);
+  // 初始化为 null，等待资源加载
+  private imgGameover: ImageBitmap | null = null;
+  private imgPause: ImageBitmap | null = null;
+  private imgNumberBlack: ImageBitmap | null = null;
+  private imgEnemyIcon: ImageBitmap | null = null;
+  private imgIP: ImageBitmap | null = null;
+  private imgFlag: ImageBitmap | null = null;
+  private imgPlayerIcon: ImageBitmap | null = null;
 
   private marginX: number = 0;
   private marginY: number = 0;
@@ -79,23 +81,29 @@ export struct GameScene {
       Canvas(this.context)
         .width('100%')
         .height('100%')
-        .onAppear(()=>{
+        .onAppear(async ()=>{
+          // 确保资源已加载
           if(!Resources.loaded){
-            Resources.loadResources();
+            await Resources.loadResources(getContext(this) as common.UIAbilityContext);
           }
+          this.initImages();
         })
         .onSizeChange(async (oldValue,newValue)=>{
+          if (!Resources.loaded) return;
+
           this.sceneWidth = JSON.parse(JSON.stringify(newValue)).width;
           this.sceneHeight = JSON.parse(JSON.stringify(newValue)).height;
           this.barHeight = this.sceneHeight * .08
 
-          let xTiles: number = Math.floor(this.sceneWidth / ResourceManager.TILE_WIDTH);
+          // 修改点：将 ResourceManager 替换为 Resources
+          let xTiles: number = Math.floor(this.sceneWidth / Resources.TILE_WIDTH);
           if (xTiles % 2 == 0) {
             xTiles--;
           }
-          let yTiles: number = Math.floor((this.sceneHeight - this.barHeight) / ResourceManager.TILE_WIDTH);
-          ResourceManager.BATTLE_FIELD_X = (this.sceneWidth - xTiles * ResourceManager.TILE_WIDTH) / 2;
-          ResourceManager.BATTLE_FIELD_Y = this.sceneHeight - yTiles * ResourceManager.TILE_WIDTH - ResourceManager.BATTLE_FIELD_X;
+          // 修改点：将 ResourceManager 替换为 Resources
+          let yTiles: number = Math.floor((this.sceneHeight - this.barHeight) / Resources.TILE_WIDTH);
+          Resources.BATTLE_FIELD_X = (this.sceneWidth - xTiles * Resources.TILE_WIDTH) / 2;
+          Resources.BATTLE_FIELD_Y = this.sceneHeight - yTiles * Resources.TILE_WIDTH - Resources.BATTLE_FIELD_X;
 
           this.battleField = new BattleField(xTiles, yTiles, this.context);
           this.battleField.initBattlefield();
@@ -122,6 +130,7 @@ export struct GameScene {
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
 
+          // 修改点：将 ResourceManager 替换为 Resources (代码中原本是Resources的地方保持不变)
           this.iconWidth = (this.sceneWidth - Resources.BATTLE_FIELD_X*2)/17;
           this.flagHeight = this.barHeight * .7;
           this.flagWidth = this.iconWidth * 2;
@@ -134,21 +143,34 @@ export struct GameScene {
           this.marginY = this.barHeight * .2;
           this.marginX = Resources.BATTLE_FIELD_X;
 
-          this.gameOverWidth = this.sceneWidth * .6;
-          this.gameOverHeight = this.imgGameover.height * this.gameOverWidth / this.imgGameover.width ;
-          this.gameStatus = new Sprite(this.imgGameover, this.imgGameover.width, this.imgGameover.height,
-            this.gameOverWidth,this.gameOverHeight
-          );
-          this.gameStatus.setPosition((this.sceneWidth - this.gameStatus.getWidth()) / 2,this.sceneHeight);
-          this.gameStatus.setBorder(Resources.SHOW_BORDER);
-          this.gameStatus.setVisible(false);
+          this.imgGameover = Resources.getImage(Resources.GAME_OVER_SMALL);
+          if (this.imgGameover) {
+            this.gameOverWidth = this.sceneWidth * .6;
+            this.gameOverHeight = this.imgGameover.height * this.gameOverWidth / this.imgGameover.width ;
+            this.gameStatus = new Sprite(this.imgGameover, this.imgGameover.width, this.imgGameover.height,
+              this.gameOverWidth,this.gameOverHeight
+            );
+            this.gameStatus.setPosition((this.sceneWidth - this.gameStatus.getWidth()) / 2,this.sceneHeight);
+            this.gameStatus.setBorder(Resources.SHOW_BORDER);
+            this.gameStatus.setVisible(false);
+          }
 
           this.newGame();
         })
         .onReady(()=>{
-          this.intervalID = setInterval(async () => {
-            await this.run();
-          }, 200)
+          // ====== 核心优化：提高主循环频率 ======
+          if (Resources.loaded) {
+            this.startGameLoop();
+          } else {
+            // 如果资源未就绪，轮询等待
+            let waitId = setInterval(() => {
+              if (Resources.loaded && this.sceneWidth > 0) {
+                this.initImages();
+                clearInterval(waitId);
+                this.startGameLoop();
+              }
+            }, 100);
+          }
         })
     }
     .height('100%')
@@ -185,8 +207,8 @@ export struct GameScene {
             // this.gameOver();
             break;
         }
-        if (!this.isGameover) {
-          this.playerTank!.keyPressed(gameAction);
+        if (!this.isGameover && this.playerTank) {
+          this.playerTank.keyPressed(gameAction);
         }
       } else {
         if (e.type === KeyType.Up) {
@@ -220,32 +242,53 @@ export struct GameScene {
             default:
               break;
           }
-          if (!this.isGameover) {
-            this.playerTank!.keyReleased(gameAction);
+          if (!this.isGameover && this.playerTank) {
+            this.playerTank.keyReleased(gameAction);
           }
         }
       }
     })
   }
 
+  // 封装启动循环逻辑
+  startGameLoop() {
+    clearInterval(this.intervalID);
+    // 设置为 20ms (50 FPS)，显著提升流畅度
+    this.intervalID = setInterval(() => {
+      this.run();
+    }, 20);
+  }
+
+  initImages() {
+    this.imgGameover = Resources.getImage(Resources.GAME_OVER_SMALL);
+    this.imgPause = Resources.getImage(Resources.PAUSE);
+    this.imgNumberBlack = Resources.getImage(Resources.NUMBER_BLACK);
+    this.imgEnemyIcon = Resources.getImage(Resources.ENEMY_ICON);
+    this.imgIP = Resources.getImage(Resources.IP);
+    this.imgFlag = Resources.getImage(Resources.FLAG);
+    this.imgPlayerIcon = Resources.getImage(Resources.PLAYER_ICON);
+  }
+
   run() {
-    this.tick();
-    this.updateGame(this.context);
+    if (this.battleField) {
+      this.tick();
+      this.updateGame(this.context);
+    }
   }
 
   updateGame(g: CanvasRenderingContext2D) {
+    if (!this.battleField) return;
     this.clearBackground(g);
-    // if(Resources.SHOW_GRID){
-    //   this.drawGrid(g,this.battleField!.getXTiles(),this.battleField!.getYTiles());
-    // }
     this.drawScoreBar(g);
     this.layerManager.paint(g)
-    if(this.gameStatus!.isVisible()){
-      this.gameStatus!.paint(g);
+    if(this.gameStatus && this.gameStatus.isVisible()){
+      this.gameStatus.paint(g);
     }
   }
 
   drawScoreBar(g: CanvasRenderingContext2D) {
+    if (!this.imgEnemyIcon || !this.imgIP || !this.imgPlayerIcon || !this.imgFlag) return;
+
     let x: number = 0, y: number = 0;
     for (let i = 0; i < GameScene.enemyTankRemains - Tanks.getVisibleEnemyTanks(); i++) {
       let changeRow: number = i > 9 ? 1 : 0;
@@ -270,6 +313,7 @@ export struct GameScene {
   }
 
   drawNumber(g: CanvasRenderingContext2D, number: number, x: number, y: number) {
+    if (!this.imgNumberBlack) return;
     let imageNumber: ImageBitmap = this.imgNumberBlack;
     let strNumber: string = number.toString();
     let srcWidth: number = imageNumber.width / 10;
@@ -284,11 +328,12 @@ export struct GameScene {
 
 
   newGame(){
+    if (!this.playerTank) return;
     if (Resources.isPlayingSound) {
       Resources.playSound(Resources.OPEN_SOUND);
     }
-    this.playerTank!.initTank();
-    this.playerTank!.setAvaiableLives(this.defaultPlayerLive);
+    this.playerTank.initTank();
+    this.playerTank.setAvaiableLives(this.defaultPlayerLive);
     Tanks.explodeAllEnemies();
     Bullets.stopAllBullets();
     Explosions.stopAllExplosions();
@@ -300,21 +345,16 @@ export struct GameScene {
     this.enemySpawnStartTime = 0;
     this.putPowerupStartTime = 0;
     this.gameOverStartTime = 0;
-    this.gameStatus!.setVisible(false);
+    if (this.gameStatus) {
+      this.gameStatus.setVisible(false);
+    }
     if (this.isGameover) {
-      this.playerTank!.setScore(0);
+      this.playerTank.setScore(0);
     }
     this.isGameover = false;
     for (let i = 0; i < 4; i++) {
       GameScene.enemyTanksCount[i] = 0;
     }
-    try {
-      //battleField.initBattlefield(this.getClass().getResourceAsStream(fileName));
-      // this.battleField.readBattlefieldFromHZK(ResourceManager.gameLevels[ResourceManager.gameLevel]);
-    } catch (e) {
-      //inglore the exception.
-    }
-
   }
 
   tick() {
@@ -391,9 +431,11 @@ export struct GameScene {
       }
     }else{
       if (((tickTime - this.gameOverStartTime) < this.gameOverPeriod) && this.gameOverStartTime > 0) {
-        let finalY: number = (this.sceneHeight - this.gameStatus!.getHeight()  - this.barHeight) / 2 ;
-        if (this.gameStatus!.getY() > finalY) {
-          this.gameStatus!.setPosition(this.gameStatus!.getX(), this.gameStatus!.getY() - 20);
+        if (this.gameStatus) {
+          let finalY: number = (this.sceneHeight - this.gameStatus.getHeight()  - this.barHeight) / 2 ;
+          if (this.gameStatus.getY() > finalY) {
+            this.gameStatus.setPosition(this.gameStatus.getX(), this.gameStatus.getY() - 20);
+          }
         }
       } else {
         clearInterval(this.intervalID)
@@ -430,53 +472,21 @@ export struct GameScene {
     g.fillStyle = '#808080'
     g.fillRect(0, 0, this.sceneWidth, this.sceneHeight)
     g.fillStyle = '#000000'
-    g.fillRect(ResourceManager.BATTLE_FIELD_X, ResourceManager.BATTLE_FIELD_Y,
+    // 修改点：将 ResourceManager 替换为 Resources
+    g.fillRect(Resources.BATTLE_FIELD_X, Resources.BATTLE_FIELD_Y,
       this.battleField!.getWidth(), this.battleField!.getHeight()
     )
   }
 
-  drawGrid(g:CanvasRenderingContext2D,xtiles:number,ytiles:number){
-    g.lineWidth=3
-    g.strokeStyle = '#FF0000'
-    for(let i=1;i< xtiles;i++){
-      g.beginPath()
-      g.moveTo(Resources.BATTLE_FIELD_X + i * Resources.TILE_WIDTH,Resources.BATTLE_FIELD_Y)
-      g.lineTo(Resources.BATTLE_FIELD_X + i * Resources.TILE_WIDTH,Resources.BATTLE_FIELD_Y+this.battleField!.getHeight())
-      g.stroke()
-    }
-
-    for(let i=1;i< ytiles;i++){
-      g.beginPath()
-      g.moveTo(Resources.BATTLE_FIELD_X ,Resources.BATTLE_FIELD_Y+ i * Resources.TILE_WIDTH)
-      g.lineTo(Resources.BATTLE_FIELD_X + this.battleField!.getWidth(),Resources.BATTLE_FIELD_Y+ i * Resources.TILE_WIDTH)
-      g.stroke()
-    }
-
-    g.lineWidth=1
-    g.strokeStyle = '#00FF00'
-
-    for(let i=0;i< xtiles;i++){
-      g.beginPath()
-      g.moveTo(Resources.BATTLE_FIELD_X + (i+0.5) * Resources.TILE_WIDTH ,Resources.BATTLE_FIELD_Y)
-      g.lineTo(Resources.BATTLE_FIELD_X + (i+0.5) * Resources.TILE_WIDTH,Resources.BATTLE_FIELD_Y+this.battleField!.getHeight())
-      g.stroke()
-    }
-
-    for(let i=0;i< ytiles;i++){
-      g.beginPath()
-      g.moveTo(Resources.BATTLE_FIELD_X ,Resources.BATTLE_FIELD_Y+ (i+0.5) * Resources.TILE_WIDTH)
-      g.lineTo(Resources.BATTLE_FIELD_X + this.battleField!.getWidth(),Resources.BATTLE_FIELD_Y+ (i+0.5) * Resources.TILE_WIDTH)
-      g.stroke()
-    }
-
-  }
-
   gameOver() {
     this.isGameover = true;
-    this.gameStatus!.setVisible(true);
-    this.playerTank!.stop();
+    if (this.gameStatus) {
+      this.gameStatus.setVisible(true);
+    }
+    if (this.playerTank) {
+      this.playerTank.stop();
+    }
     this.gameOverStartTime = Date.now();
   }
-
 
 }

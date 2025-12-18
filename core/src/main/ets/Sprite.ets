@@ -45,13 +45,18 @@ export class Sprite extends Layer{
     this.collX = this.getX();
     this.collY = this.getY();
 
-    g.setTransform(1, 0, 0, 1, this.getOffsetX(), this.getOffsetY());
-    g.drawImage(this.img, fx, fy, w, h, this.collX, this.collY, this.collWidth, this.collHeight);
-    g.resetTransform();
+    // ====== 性能优化：直接计算坐标，移除 setTransform 矩阵变换 ======
+    let drawX = this.collX + this.getOffsetX();
+    let drawY = this.collY + this.getOffsetY();
+
+    g.drawImage(this.img, fx, fy, w, h, drawX, drawY, this.collWidth, this.collHeight);
+
+    // 如果需要绘制边框
     if(this.isBorder()){
       g.lineWidth = 1
       g.strokeStyle = '#0000ff'
-      g.strokeRect(this.collX, this.collY, this.collWidth, this.collHeight)
+      // 边框也需要加上 offset
+      g.strokeRect(drawX, drawY, this.collWidth, this.collHeight)
     }
   }
 
