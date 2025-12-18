@@ -81,6 +81,7 @@ export class BattleField extends TiledLayer implements Actor{
     return false;
   }
 
+  // 修复：hitWall 方法中增加索引边界检查，防止崩溃
   hitWall(x: number, y: number, strength: number): boolean {
     let bRet: boolean = false;
     let tileWidth: number = Resources.TILE_WIDTH / 2;
@@ -91,17 +92,14 @@ export class BattleField extends TiledLayer implements Actor{
     let row: number [] = [0, 0];
     let maxRows: number = this.getRows() - 1;
     let maxCols: number = this.getColumns() - 1;
-    col[0] = Math.min(Math.floor((bx - tileWidth / 4) / tileWidth), maxCols);
-    row[0] = Math.min(Math.floor((by - tileWidth / 4) / tileWidth), maxRows);
 
-    col[1] = Math.min(Math.floor((bx + tileWidth / 4) / tileWidth), maxCols);
-    row[0] = Math.min(Math.floor((by - tileWidth / 4) / tileWidth), maxRows);
+    // 修改点：使用 Math.max(0, ...) 确保索引不为负数
+    // 同时清理了原代码中重复赋值的冗余逻辑
+    col[0] = Math.max(0, Math.min(Math.floor((bx - tileWidth / 4) / tileWidth), maxCols));
+    row[0] = Math.max(0, Math.min(Math.floor((by - tileWidth / 4) / tileWidth), maxRows));
 
-    col[0] = Math.min(Math.floor((bx - tileWidth / 4) / tileWidth), maxCols);
-    row[1] = Math.min(Math.floor((by + tileWidth / 4) / tileWidth), maxRows);
-
-    col[1] = Math.min(Math.floor((bx + tileWidth / 4) / tileWidth), maxCols);
-    row[1] = Math.min(Math.floor((by + tileWidth / 4) / tileWidth), maxRows);
+    col[1] = Math.max(0, Math.min(Math.floor((bx + tileWidth / 4) / tileWidth), maxCols));
+    row[1] = Math.max(0, Math.min(Math.floor((by + tileWidth / 4) / tileWidth), maxRows));
 
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {

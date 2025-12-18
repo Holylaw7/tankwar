@@ -10,7 +10,6 @@ import { EnemyTank } from '../actors/tank/EnemyTank';
 import { PlayerTank } from '../actors/tank/PlayerTank';
 import { Tanks } from '../actors/Tanks';
 import Resources from '../Resources';
-// 删除这行重复的导入: import ResourceManager from '../Resources';
 import { KeyCode } from '@kit.InputKit';
 import { Explosions } from '../actors/Explosions';
 import { Scores } from '../actors/Scores';
@@ -20,7 +19,8 @@ import { common } from '@kit.AbilityKit';
 @Entry
 @Component
 export struct GameScene {
-  private settings: RenderingContextSettings = new RenderingContextSettings(true)
+  // 优化：关闭抗锯齿
+  private settings: RenderingContextSettings = new RenderingContextSettings(false)
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings)
 
   private sceneWidth: number = 0;
@@ -38,7 +38,6 @@ export struct GameScene {
   private putPowerupStartTime: number = 0;
   private putPowerupPeriod: number = 120000;
 
-
   private playerTank: PlayerTank | null | undefined;
   private defaultPlayerLive: number = 9;
   private intervalID: number = 0;
@@ -48,7 +47,7 @@ export struct GameScene {
   private timeTaken: number = 0;
 
   private gameStatus: Sprite | null = null;
-  // 初始化为 null，等待资源加载
+  // 安全初始化
   private imgGameover: ImageBitmap | null = null;
   private imgPause: ImageBitmap | null = null;
   private imgNumberBlack: ImageBitmap | null = null;
@@ -75,14 +74,13 @@ export struct GameScene {
   private gameOverStartTime: number = 0;
   private gameOverPeriod: number = 8000;
 
-
   build() {
     RelativeContainer() {
       Canvas(this.context)
         .width('100%')
         .height('100%')
+        .backgroundColor('#808080')
         .onAppear(async ()=>{
-          // 确保资源已加载
           if(!Resources.loaded){
             await Resources.loadResources(getContext(this) as common.UIAbilityContext);
           }
@@ -95,12 +93,10 @@ export struct GameScene {
           this.sceneHeight = JSON.parse(JSON.stringify(newValue)).height;
           this.barHeight = this.sceneHeight * .08
 
-          // 修改点：将 ResourceManager 替换为 Resources
           let xTiles: number = Math.floor(this.sceneWidth / Resources.TILE_WIDTH);
           if (xTiles % 2 == 0) {
             xTiles--;
           }
-          // 修改点：将 ResourceManager 替换为 Resources
           let yTiles: number = Math.floor((this.sceneHeight - this.barHeight) / Resources.TILE_WIDTH);
           Resources.BATTLE_FIELD_X = (this.sceneWidth - xTiles * Resources.TILE_WIDTH) / 2;
           Resources.BATTLE_FIELD_Y = this.sceneHeight - yTiles * Resources.TILE_WIDTH - Resources.BATTLE_FIELD_X;
@@ -130,7 +126,6 @@ export struct GameScene {
           this.layerManager.append(this.battleField);
           this.totalLayers = this.layerManager.getSize();
 
-          // 修改点：将 ResourceManager 替换为 Resources (代码中原本是Resources的地方保持不变)
           this.iconWidth = (this.sceneWidth - Resources.BATTLE_FIELD_X*2)/17;
           this.flagHeight = this.barHeight * .7;
           this.flagWidth = this.iconWidth * 2;
@@ -143,7 +138,6 @@ export struct GameScene {
           this.marginY = this.barHeight * .2;
           this.marginX = Resources.BATTLE_FIELD_X;
 
-          this.imgGameover = Resources.getImage(Resources.GAME_OVER_SMALL);
           if (this.imgGameover) {
             this.gameOverWidth = this.sceneWidth * .6;
             this.gameOverHeight = this.imgGameover.height * this.gameOverWidth / this.imgGameover.width ;
@@ -158,11 +152,10 @@ export struct GameScene {
           this.newGame();
         })
         .onReady(()=>{
-          // ====== 核心优化：提高主循环频率 ======
+          // 优化：15ms 循环，流畅度关键
           if (Resources.loaded) {
             this.startGameLoop();
           } else {
-            // 如果资源未就绪，轮询等待
             let waitId = setInterval(() => {
               if (Resources.loaded && this.sceneWidth > 0) {
                 this.initImages();
@@ -175,6 +168,9 @@ export struct GameScene {
     }
     .height('100%')
     .width('100%')
+    .focusable(true)
+    .defaultFocus(true)
+    .focusOnTouch(true)
     .onKeyEvent((e:KeyEvent)=>{
       if (e.type === KeyType.Down) {
         let gameAction: number = 0;
@@ -204,7 +200,6 @@ export struct GameScene {
             gameAction = KeyCode.KEYCODE_DPAD_CENTER;
             break;
           case KeyCode.KEYCODE_ENTER:
-            // this.gameOver();
             break;
         }
         if (!this.isGameover && this.playerTank) {
@@ -250,13 +245,11 @@ export struct GameScene {
     })
   }
 
-  // 封装启动循环逻辑
   startGameLoop() {
     clearInterval(this.intervalID);
-    // 设置为 20ms (50 FPS)，显著提升流畅度
     this.intervalID = setInterval(() => {
       this.run();
-    }, 20);
+    }, 15);
   }
 
   initImages() {
@@ -298,7 +291,6 @@ export struct GameScene {
         x, y, this.enemyWidth, this.enemyHeight
       );
     }
-    //draw IP
     x = this.marginX + this.enemyWidth * 10.5;
     y = this.marginY;
     g.drawImage(this.imgIP, 0, 0,this.imgIP.width,this.imgIP.height,x,y,this.ipWidth,this.ipHeight);
@@ -387,7 +379,7 @@ export struct GameScene {
       }else{
         if (Tanks.getVisibleEnemyTanks() == 0) {
           Resources.gameLevel++;
-          router.pushUrl({ url: 'screen/ScoreScreen' })
+          router.replaceUrl({ url: 'screen/ScoreScreen' })
         }
       }
       if(canSpawnEnemyTank){
@@ -412,7 +404,6 @@ export struct GameScene {
         this.enemySpawnStartTime = tickTime;
       }
 
-      //Check if player has been killed
       if (!this.playerTank!.isVisible()) {
         if (this.playerTank!.getAvaiableLives() > 0) {
           this.playerTank!.initTank();
@@ -425,7 +416,6 @@ export struct GameScene {
       if (Powerups.isHomeDestroyed()) {
         this.gameOver();
       }
-      //put an poweup in the battle field
       if ((tickTime - this.putPowerupStartTime > this.putPowerupPeriod) || GameScene.canPutPowerup) {
         this.putAnPowerup();
       }
@@ -441,7 +431,7 @@ export struct GameScene {
         clearInterval(this.intervalID)
         this.gameOverStartTime = 0;
         setTimeout(()=>{
-          router.pushUrl({ url: 'screen/ScoreScreen' })
+          router.replaceUrl({ url: 'screen/ScoreScreen' })
         },5000)
       }
     }
@@ -469,10 +459,10 @@ export struct GameScene {
   }
 
   clearBackground(g:CanvasRenderingContext2D){
-    g.fillStyle = '#808080'
-    g.fillRect(0, 0, this.sceneWidth, this.sceneHeight)
+    // 优化：clearRect 清屏
+    g.clearRect(0, 0, this.sceneWidth, this.sceneHeight);
+
     g.fillStyle = '#000000'
-    // 修改点：将 ResourceManager 替换为 Resources
     g.fillRect(Resources.BATTLE_FIELD_X, Resources.BATTLE_FIELD_Y,
       this.battleField!.getWidth(), this.battleField!.getHeight()
     )

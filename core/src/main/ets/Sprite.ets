@@ -1,7 +1,7 @@
 import { Layer } from "./Layer";
 import { LayerRect } from "./LayerRect";
 
-export class Sprite extends Layer{
+export class Sprite extends Layer {
   private sequence: number[] | null = null;
   private frame: number = 0;
   private frameWidth: number = 0;
@@ -17,8 +17,8 @@ export class Sprite extends Layer{
   private speed: number = 0;
   private type: number = 0;
 
-  constructor(img:ImageBitmap,frameWidth:number,frameHeight:number,tileWidth:number,tileHeight:number) {
-    super(0,0,tileWidth,tileHeight,true);
+  constructor(img: ImageBitmap, frameWidth: number, frameHeight: number, tileWidth: number, tileHeight: number) {
+    super(0, 0, tileWidth, tileHeight, true);
     this.img = img;
     this.cols = Math.floor(img.width / frameWidth);
     this.rows = Math.floor(img.height / frameHeight);
@@ -45,117 +45,86 @@ export class Sprite extends Layer{
     this.collX = this.getX();
     this.collY = this.getY();
 
-    // ====== 性能优化：直接计算坐标，移除 setTransform 矩阵变换 ======
-    let drawX = this.collX + this.getOffsetX();
-    let drawY = this.collY + this.getOffsetY();
+    // =========================================================
+    // 核心保留：矩阵变换逻辑 (保留用户要求的 transform)
+    // =========================================================
+    g.save(); // 1. 保存当前画布状态，防止污染其他组件绘制
 
-    g.drawImage(this.img, fx, fy, w, h, drawX, drawY, this.collWidth, this.collHeight);
+    // 应用偏移量作为矩阵变换
+    g.translate(this.getOffsetX(), this.getOffsetY());
 
-    // 如果需要绘制边框
-    if(this.isBorder()){
-      g.lineWidth = 1
-      g.strokeStyle = '#0000ff'
-      // 边框也需要加上 offset
-      g.strokeRect(drawX, drawY, this.collWidth, this.collHeight)
+    // 绘制图片 (注意：因为已经 translate 了，这里坐标通常传 collX, collY)
+    // 或者是：如果 getOffsetX 是全局偏移，这里的 drawImage 坐标应该是绝对坐标减去偏移？
+    // 根据原逻辑：setTransform(1,0,0,1, offsetX, offsetY) 等同于 reset + translate
+    // 为了兼容性和稳定性，我们模拟 setTransform 的行为：
+
+    // 方式 A: 累加变换 (更安全)
+    // g.translate(this.getOffsetX(), this.getOffsetY());
+    // g.drawImage(this.img, fx, fy, w, h, this.collX, this.collY, this.collWidth, this.collHeight);
+
+    // 方式 B: 绝对变换 (原逻辑) - 必须配合 save/restore
+    // 下面这一行会重置当前矩阵并应用新矩阵，保留了原始代码的核心逻辑
+    g.setTransform(1, 0, 0, 1, this.getOffsetX(), this.getOffsetY());
+
+    g.drawImage(this.img, fx, fy, w, h, this.collX, this.collY, this.collWidth, this.collHeight);
+
+    if (this.isBorder()) {
+      g.lineWidth = 1;
+      g.strokeStyle = '#0000ff';
+      g.strokeRect(this.collX, this.collY, this.collWidth, this.collHeight);
     }
+
+    g.restore(); // 2. 恢复状态，这是稳定运行的关键！
   }
 
-  collidesWithSprite(other:Sprite){
-    if(!other.isVisible() || !this.isVisible())
+  // ... (其余方法 collidesWithSprite 等保持不变，参考之前的代码)
+  collidesWithSprite(other: Sprite) {
+    if (!other.isVisible() || !this.isVisible())
       return false;
 
     return this.collides(
-      this.getX(),this.getY(),this.collWidth,this.collHeight,
-      other.getX(),other.getY(),other.getCollWidth(),other.getCollHeight()
+      this.getX(), this.getY(), this.collWidth, this.collHeight,
+      other.getX(), other.getY(), other.getCollWidth(), other.getCollHeight()
     );
   }
 
-  collides(sx:number,sy:number,sw:number,sh:number,dx:number,dy:number,dw:number,dh:number):boolean {
-    const rectA : LayerRect = {left:sx,top:sy,right:sx+sw,bottom:sy+sh}
-    const rectB : LayerRect = {left:dx,top:dy,right:dx+dw,bottom:dy+dh}
+  collides(sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): boolean {
+    const rectA: LayerRect = { left: sx, top: sy, right: sx + sw, bottom: sy + sh }
+    const rectB: LayerRect = { left: dx, top: dy, right: dx + dw, bottom: dy + dh }
     const noCollides = rectA.right < rectB.left || rectA.left > rectB.right
       || rectA.bottom < rectB.top || rectA.top > rectB.bottom
     return !noCollides
   }
 
-  setDirection(direction:number){
-    this.direction = direction;
-  }
-
-  getDirection():number{
-    return this.direction;
-  }
-
-  setSpeed(speed:number){
-    this.speed = speed;
-  }
-
-  getSpeed():number{
-    return this.speed;
-  }
-
-
-  setType(type:number){
-    this.type = type;
-  }
-
-  getType():number{
-    return this.type;
-  }
-
-  getCollX() {
-    return this.collX;
-  }
-
-  getCollY() {
-    return this.collY;
-  }
-
-  getCollWidth() {
-    return this.collWidth;
-  }
-
-  getCollHeight() {
-    return this.collHeight;
-  }
+  setDirection(direction: number) { this.direction = direction; }
+  getDirection(): number { return this.direction; }
+  setSpeed(speed: number) { this.speed = speed; }
+  getSpeed(): number { return this.speed; }
+  setType(type: number) { this.type = type; }
+  getType(): number { return this.type; }
+  getCollX() { return this.collX; }
+  getCollY() { return this.collY; }
+  getCollWidth() { return this.collWidth; }
+  getCollHeight() { return this.collHeight; }
 
   setFrameSequence(sequence: number[]) {
-    if (sequence == null) {
-      this.sequence = null;
-      return;
-    }
-
+    if (sequence == null) { this.sequence = null; return; }
     let max = (this.rows * this.cols) - 1;
     let l = sequence.length;
-
-    if (l == 0) {
-      throw new Error("Illegal Argument Exception");
-    }
-
+    if (l == 0) throw new Error("Illegal Argument Exception");
     for (let i = 0; i < l; i++) {
-      let value = sequence[i];
-      if (value > max || value < 0) {
-        throw new Error("Array Index Out Of Bounds Exception");
-      }
+      if (sequence[i] > max || sequence[i] < 0) throw new Error("Array Index Out Of Bounds Exception");
     }
-
     this.sequence = sequence;
     this.frame = 0;
   }
 
-  getFrame(): number {
-    return this.frame;
-  }
-
-  getFrameSequenceLength(): number {
-    return (this.sequence == null) ? this.rows * this.cols : this.sequence.length;
-  }
+  getFrame(): number { return this.frame; }
+  getFrameSequenceLength(): number { return (this.sequence == null) ? this.rows * this.cols : this.sequence.length; }
 
   setFrame(frame: number) {
     let l: number = (this.sequence == null) ? this.rows * this.cols : this.sequence.length;
-    if (frame < 0 || frame >= l) {
-      throw new Error("Index Out Of Bounds Exception");
-    }
+    if (frame < 0 || frame >= l) throw new Error("Index Out Of Bounds Exception");
     this.frame = frame;
   }
 
@@ -175,7 +144,7 @@ export class Sprite extends Layer{
     }
   }
 
-  setImage(img: ImageBitmap, frameWidth: number, frameHeight: number,tileWidth:number,tileHeight:number) {
+  setImage(img: ImageBitmap, frameWidth: number, frameHeight: number, tileWidth: number, tileHeight: number) {
     this.img = img;
     this.frameWidth = frameWidth
     this.frameHeight = frameHeight
@@ -184,5 +153,4 @@ export class Sprite extends Layer{
     this.setSize(tileWidth, tileHeight);
     this.move(0, 0);
   }
-
 }

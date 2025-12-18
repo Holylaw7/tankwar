@@ -30,13 +30,15 @@ export class PlayerTank extends Tank {
   private invulnerablePeriod: number = 30000;
   private switchImage: boolean = false;
   private immobilizedStartTime: number = 0;
-  private keyPressTimerId:number = 0;
-  private isKeyRelease:boolean = false;
+
+  // 1. 输入栈，优化手感
+  private directionStack: number[] = [];
 
   constructor() {
     let img: ImageBitmap = Resources.getImage(Resources.PLAYER);
     super(img, img.width / 9, img.height / 4);
-    this.setSpeed(Resources.TILE_WIDTH/4);
+    // 2. 速度适配
+    this.setSpeed(Resources.TILE_WIDTH/12);
     this.sheild = Powerups.getInvulnerable();
   }
 
@@ -45,10 +47,11 @@ export class PlayerTank extends Tank {
       this.getBattleField()!.initPlayerTankPos(this);
       this.setVisible(true);
       this.setDirection(BattleField.NONE);
+      this.directionStack = [];
       this.grade = this.NEW_BORN;
       this.setNewBornTimer(0);
       this.avaiableBullets = 1;
-      this.setSpeed(Tanks.DEFAULT_SPEED);
+      this.setSpeed(Resources.TILE_WIDTH/12);
       this.setShooting(false);
     }
   }
@@ -74,34 +77,54 @@ export class PlayerTank extends Tank {
   }
 
   public keyPressed(gameAction: number) {
-    if (gameAction == KeyCode.KEYCODE_DPAD_UP) {
-      this.setDirection(BattleField.NORTH);
-    } else if (gameAction == KeyCode.KEYCODE_DPAD_RIGHT) {
-      this.setDirection(BattleField.EAST);
-    } else if (gameAction == KeyCode.KEYCODE_DPAD_LEFT) {
-      this.setDirection(BattleField.WEST);
-    } else if (gameAction == KeyCode.KEYCODE_DPAD_DOWN) {
-      this.setDirection(BattleField.SOUTH);
-    } else if (gameAction == KeyCode.KEYCODE_DPAD_CENTER) {
+    if (gameAction == KeyCode.KEYCODE_DPAD_CENTER || gameAction == KeyCode.KEYCODE_SPACE) {
       this.setShooting(true);
+      return;
     }
-    if (this.getDirection() != BattleField.NONE) {
-      this.currentDirection = this.getDirection();
-    }
-    if(this.isKeyRelease){
-      this.isKeyRelease = false;
+
+    let dir = this.mapKeyCodeToDirection(gameAction);
+    if (dir != BattleField.NONE) {
+      const index = this.directionStack.indexOf(dir);
+      if (index !== -1) {
+        this.directionStack.splice(index, 1);
+      }
+      this.directionStack.push(dir);
+      this.updateMoveDirection();
     }
   }
 
   keyReleased(gameAction: number) {
-    if(!this.isKeyRelease){
-      this.keyPressTimerId = setInterval(async () => {
-        this.setDirection(BattleField.NONE);
-        clearInterval(this.keyPressTimerId);
-        this.isKeyRelease = true;
-      }, 2000)
-
+    if (gameAction == KeyCode.KEYCODE_DPAD_CENTER || gameAction == KeyCode.KEYCODE_SPACE) {
+      this.setShooting(false);
+      return;
     }
+
+    let dir = this.mapKeyCodeToDirection(gameAction);
+    if (dir != BattleField.NONE) {
+      const index = this.directionStack.indexOf(dir);
+      if (index !== -1) {
+        this.directionStack.splice(index, 1);
+      }
+      this.updateMoveDirection();
+    }
+  }
+
+  private updateMoveDirection() {
+    if (this.directionStack.length > 0) {
+      let dir = this.directionStack[this.directionStack.length - 1];
+      this.setDirection(dir);
+      this.currentDirection = dir;
+    } else {
+      this.setDirection(BattleField.NONE);
+    }
+  }
+
+  private mapKeyCodeToDirection(code: number): number {
+    if (code == KeyCode.KEYCODE_DPAD_UP) return BattleField.NORTH;
+    if (code == KeyCode.KEYCODE_DPAD_RIGHT) return BattleField.EAST;
+    if (code == KeyCode.KEYCODE_DPAD_LEFT) return BattleField.WEST;
+    if (code == KeyCode.KEYCODE_DPAD_DOWN) return BattleField.SOUTH;
+    return BattleField.NONE;
   }
 
   think(): void {
@@ -110,6 +133,7 @@ export class PlayerTank extends Tank {
       if (this.getNewBornTimer() > 4) {
         this.grade = this.MIN_GRADE;
         this.setDirection(BattleField.NONE);
+        this.directionStack = [];
         this.currentDirection = BattleField.NORTH;
         this.setNewBornTimer( 0);
         this.setFrame(0);
@@ -121,7 +145,6 @@ export class PlayerTank extends Tank {
         try {
           this.setFrame(this.getNewBornTimer() * 9 - 1);
         } catch (e) {
-          //System.out.println("Playertank");
         }
       }
     } else {
@@ -139,7 +162,6 @@ export class PlayerTank extends Tank {
         try {
           this.setFrame(this.currentDirection * 9 + Math.floor((this.grade - 1) / 2) * 2 + offset);
         } catch (e) {
-          //System.out.println("Playertank1");
         }
       }
     }
@@ -151,7 +173,6 @@ export class PlayerTank extends Tank {
     let bulletCount = Bullets.getPlayerBulletCount();
     if (this.isShooting() && bulletCount < this.avaiableBullets) {
       this.setShooting( false);
-      this.setDirection( BattleField.NONE);
       bullet = Bullets.getFreeBullet();
       if (bullet != null) {
         if(Resources.isPlayingSound){
@@ -159,7 +180,7 @@ export class PlayerTank extends Tank {
         }
         let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
         let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
-        bullet.setSpeed(Resources.TILE_WIDTH / 2);
+        bullet.setSpeed(Resources.TILE_WIDTH / 4);
         bullet.setDirection(this.currentDirection);
         if (this.grade >= this.GRADE_BREAK_WATER) {
           bullet.setStrength(Bullet.GRADE_BREAK_WATER);
@@ -179,6 +200,7 @@ export class PlayerTank extends Tank {
   stop() {
     this.setDirection( BattleField.NONE);
     this.setShooting( false);
+    this.directionStack = [];
   }
 
   explode() {
@@ -241,6 +263,4 @@ export class PlayerTank extends Tank {
         break;
     }
   }
-
-
 }

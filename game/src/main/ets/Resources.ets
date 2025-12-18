@@ -2,10 +2,9 @@ import { media } from "@kit.MediaKit";
 import { audio } from "@kit.AudioKit";
 import { BusinessError } from "@kit.BasicServicesKit";
 import { image } from '@kit.ImageKit';
-import { common } from '@kit.AbilityKit'; // 1. 必须引入这个
+import { common } from '@kit.AbilityKit';
 
 export default class Resources {
-  // ... (前面的常量定义保持不变) ...
   public static TILE_WIDTH: number = 48;
   public static BATTLE_FIELD_X: number = 0;
   public static BATTLE_FIELD_Y: number = 0;
@@ -47,8 +46,10 @@ export default class Resources {
   public static highScore: number = 20000;
   public static gameLevel: number = 1;
 
+  // 1. 核心修复：初始化为空数组，防止启动闪退
   private static images: ImageBitmap[] = [];
 
+  // 保存文件名引用
   private static readonly imageNames: string[] = [
     'img00.jpeg', 'img01.jpeg', 'img02.jpeg', 'img03.jpeg', 'img04.jpeg',
     'img05.jpeg', 'img06.jpeg', 'img07.jpeg', 'img08.jpeg', 'img09.jpeg',
@@ -90,6 +91,7 @@ export default class Resources {
   }
 
   private static loadSound(context: Context, no: number) {
+    // 使用传入的 context，避免 getContext 失败
     context.resourceManager.getRawFd('snd' + no + '.mp3', async (error, fd) => {
       if (error) {
         console.error('Failed to get raw fd for sound: ' + no, error);
@@ -112,15 +114,14 @@ export default class Resources {
     return Resources.tileImage;
   }
 
-  // ============== 核心修改区域 Start ==============
-  // 2. 这里的参数必须加上 context: common.UIAbilityContext
+  // 2. 核心修复：异步加载所有资源
   public static async loadResources(context: common.UIAbilityContext) {
     if (Resources.loaded) return;
 
     try {
       const resourceMgr = context.resourceManager;
 
-      // 1. 加载所有图片
+      // 加载图片
       for (let i = 0; i < Resources.imageNames.length; i++) {
         const name = Resources.imageNames[i];
         try {
@@ -133,7 +134,7 @@ export default class Resources {
         }
       }
 
-      // 2. 生成 TileImage
+      // 生成 TileImage
       if (Resources.images[5]) {
         let t: ImageBitmap = Resources.images[5];
         let offCanvas: OffscreenCanvas = new OffscreenCanvas(t.width * 6, t.height);
@@ -149,7 +150,7 @@ export default class Resources {
         Resources.tileImage = g.transferToImageBitmap();
       }
 
-      // 3. 加载音频
+      // 加载音频
       Resources.createSounds(context);
 
       Resources.loaded = true;
@@ -158,7 +159,6 @@ export default class Resources {
       console.error('Failed to load resources:', JSON.stringify(e));
     }
   }
-  // ============== 核心修改区域 End ==============
 
   public static getImage(index: number): ImageBitmap {
     return Resources.images[index];

@@ -23,7 +23,8 @@ export abstract  class EnemyTank extends  Tank{
     let img: ImageBitmap = Resources.getImage(Resources.ENEMY);
     super(img, img.width / 23, img.height / 4);
     this.hasPrize = hasPrize;
-    this.setSpeed(Resources.TILE_WIDTH / 6)
+    // 速度适配 60FPS
+    this.setSpeed(Resources.TILE_WIDTH / 16)
     this.setFrame(22);
     this.setVisible(false);
   }
@@ -33,15 +34,15 @@ export abstract  class EnemyTank extends  Tank{
     switch (this.getType()) {
       case Tanks.TYPE_SIMPLE:
       case Tanks.TYPE_SMART:
-        this.setSpeed(Resources.TILE_WIDTH / 6);
+        this.setSpeed(Resources.TILE_WIDTH / 16);
         this.blood = 1;
         break;
       case Tanks.TYPE_FAST:
         this.blood = 1;
-        this.setSpeed( Resources.TILE_WIDTH / 2);
+        this.setSpeed( Resources.TILE_WIDTH / 6);
         break;
       case Tanks.TYPE_HEAVY:
-        this.setSpeed(Resources.TILE_WIDTH / 6);
+        this.setSpeed(Resources.TILE_WIDTH / 16);
         this.blood = 4;
         break;
     }
@@ -71,7 +72,6 @@ export abstract  class EnemyTank extends  Tank{
         this.setFrame(frame);
       }
     } catch (e) {
-      //System.out.println("enemy:"+frame+","+blood);
     }
   }
 
@@ -86,7 +86,7 @@ export abstract  class EnemyTank extends  Tank{
       if (bullet != null) {
         let x = this.getX()+this.getWidth()/2-bullet.getWidth()/2;
         let y = this.getY()+this.getHeight()/2-bullet.getHeight()/2;
-        bullet.setSpeed(Resources.TILE_WIDTH / 2);
+        bullet.setSpeed(Resources.TILE_WIDTH / 4);
         bullet.setDirection(this.getDirection());
         if (this.getType() == Tanks.TYPE_HEAVY) {
           bullet.setStrength(Bullet.GRADE_BREAK_CONCRETE_WALL);
